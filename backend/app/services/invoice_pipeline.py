@@ -12,7 +12,7 @@ import hashlib
 import logging
 import socket
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from celery.exceptions import SoftTimeLimitExceeded
 from sqlalchemy import func, select
@@ -37,6 +37,7 @@ from app.models.invoices import (
     ValidationFinding,
     ValidationRun,
 )
+from app.models.reconciliation import ExtractionDeferral
 from app.models.records import Document, DocumentSegment
 from app.repositories.jobs import JobRepository
 from app.services.dispatch import EXTRACT_TASK, add_outbox
@@ -94,7 +95,10 @@ def run_extraction_job(job_id: uuid.UUID) -> JobResult:
             )
             session.commit()
             return JobResult.PERMANENT
-        if DocumentStatus(document.status) is DocumentStatus.PARSED:
+        if DocumentStatus(document.status) in {
+            DocumentStatus.PARSED,
+            DocumentStatus.DEFERRED_QUOTA,
+        }:
             _move(document, DocumentStatus.EXTRACTING)
         session.commit()
         _extract(session, document)
@@ -213,6 +217,7 @@ def _extract(session: Session, document: Document) -> None:
         _move(document, DocumentStatus.NEEDS_REVIEW)
     else:
         _move(document, DocumentStatus.VALIDATED)
+    _close_deferrals(session, document)
 
 
 def _drafts(segments: list[DocumentSegment]) -> list[InvoiceDraft]:
@@ -293,9 +298,81 @@ def _defer_extraction(
     )
     session.add(run)
     if DocumentStatus(document.status) is DocumentStatus.EXTRACTING:
-        _move(document, DocumentStatus.NEEDS_REVIEW)
+        _move(document, DocumentStatus.DEFERRED_QUOTA)
     document.error_code = "quota_deferred"
     document.error_detail = message
+    _remember_deferral(session, document, message)
+
+
+def _remember_deferral(session: Session, document: Document, message: str) -> None:
+    if document.owner_id is None:
+        return
+    current = session.scalars(
+        select(ExtractionDeferral).where(
+            ExtractionDeferral.document_id == document.id,
+            ExtractionDeferral.status == "pending",
+        )
+    ).first()
+    if current is None:
+        session.add(
+            ExtractionDeferral(
+                document_id=document.id,
+                owner_id=document.owner_id,
+                reason=message[:500],
+                provider=get_settings().llm_provider.strip() or "unconfigured",
+                attempt_count=1,
+                next_eligible_at=datetime.now(UTC) + timedelta(seconds=60),
+            )
+        )
+        return
+    current.attempt_count += 1
+    current.reason = message[:500]
+    current.next_eligible_at = datetime.now(UTC) + timedelta(
+        seconds=min(900, 60 * (2 ** min(current.attempt_count, 4)))
+    )
+    exhausted = current.attempt_count >= 5
+    deferred = DocumentStatus(document.status) is DocumentStatus.DEFERRED_QUOTA
+    if exhausted and deferred:
+        current.status = "exhausted"
+        _move(document, DocumentStatus.FAILED)
+
+
+def _close_deferrals(session: Session, document: Document) -> None:
+    pending = session.scalars(
+        select(ExtractionDeferral).where(
+            ExtractionDeferral.document_id == document.id,
+            ExtractionDeferral.status == "pending",
+        )
+    )
+    for item in pending:
+        item.status = "completed"
+
+
+def resume_deferred_extractions() -> int:
+    session = get_session_factory()()
+    resumed = 0
+    try:
+        due = session.scalars(
+            select(ExtractionDeferral).where(
+                ExtractionDeferral.status == "pending",
+                ExtractionDeferral.next_eligible_at <= datetime.now(UTC),
+            )
+        )
+        for item in due:
+            document = session.get(Document, item.document_id)
+            status = None if document is None else DocumentStatus(document.status)
+            if document is None or status is not DocumentStatus.DEFERRED_QUOTA:
+                item.status = "closed"
+                continue
+            schedule_extraction(session, document, uuid.uuid4())
+            resumed += 1
+        session.commit()
+        from app.services.dispatch import publish_pending
+
+        publish_pending()
+        return resumed
+    finally:
+        session.close()
 
 
 def _save_run(

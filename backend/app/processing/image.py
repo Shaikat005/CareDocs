@@ -93,6 +93,18 @@ def _recognize_frame(frame: Image.Image, number: int, limits: ProcessingLimits) 
         )
     elif result.mean_confidence is not None and result.mean_confidence < 45:
         warnings.append("OCR confidence is low and is not a probability that a field is correct.")
+    uncertain = [
+        word.text
+        for word in result.words
+        if any(character.isdigit() for character in word.text)
+        and len(word.text) >= 4
+        and word.confidence < 80
+    ]
+    if uncertain:
+        warnings.append(
+            "An identifier or amount was recognized with low OCR confidence "
+            "and was not corrected automatically."
+        )
     if not result.text.strip():
         warnings.append("OCR did not recognize text in this frame.")
     references = [

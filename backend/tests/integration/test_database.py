@@ -51,8 +51,13 @@ def test_migrations_enable_pgvector_and_create_tables(migrated_database: None) -
         "invoice_corrections",
         "review_decisions",
     } <= tables
-    assert revision == "0004_search"
-    assert {"reconciliation_runs", "reconciliation_findings", "document_chunks"} <= tables
+    assert revision == "0005_deferral"
+    assert {
+        "reconciliation_runs",
+        "reconciliation_findings",
+        "document_chunks",
+        "extraction_deferrals",
+    } <= tables
 
 
 @pytest.mark.integration

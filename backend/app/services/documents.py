@@ -113,6 +113,7 @@ def stats_for(session: Session, owner_id: uuid.UUID) -> DocumentStats:
         processing=sum(counts.get(status, 0) for status in _PROCESSING),
         parsed=counts.get(DocumentStatus.PARSED.value, 0),
         needs_review=counts.get(DocumentStatus.NEEDS_REVIEW.value, 0),
+        deferred=counts.get(DocumentStatus.DEFERRED_QUOTA.value, 0),
         failed=counts.get(DocumentStatus.FAILED.value, 0),
         with_warnings=int(with_warnings),
         recent=[summary_for(session, document) for document in recent_rows],

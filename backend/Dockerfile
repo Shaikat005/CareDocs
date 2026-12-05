@@ -4,7 +4,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.11.23 /uv /uvx /bin/
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    UV_COMPILE_BYTECODE=1 \
+    UV_COMPILE_BYTECODE=0 \
     UV_LINK_MODE=copy \
     PATH="/app/.venv/bin:$PATH"
 
@@ -21,7 +21,7 @@ COPY app ./app
 COPY migrations ./migrations
 COPY alembic.ini ./
 RUN uv sync --frozen --no-dev --no-editable \
-    && chown -R caredocs:caredocs /app
+    && chmod -R a+rX /app
 
 USER caredocs
 EXPOSE 8000

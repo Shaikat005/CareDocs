@@ -57,6 +57,7 @@ class DocumentStats(BaseModel):
     processing: int
     parsed: int
     needs_review: int
+    deferred: int = 0
     failed: int
     with_warnings: int
     recent: list[DocumentSummary]

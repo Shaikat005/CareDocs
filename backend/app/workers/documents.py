@@ -58,3 +58,10 @@ def recover_stale() -> None:
     from app.services.dispatch import recover_stale_jobs
 
     recover_stale_jobs()
+
+
+@celery_app.task(name="caredocs.documents.resume_deferred")  # type: ignore[untyped-decorator]
+def resume_deferred() -> None:
+    from app.services.invoice_pipeline import resume_deferred_extractions
+
+    resume_deferred_extractions()

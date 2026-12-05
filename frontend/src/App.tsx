@@ -9,6 +9,7 @@ import { DocumentDetailPage } from "@/pages/DocumentDetailPage.tsx"
 import { DocumentsPage } from "@/pages/DocumentsPage.tsx"
 import { LoginPage } from "@/pages/LoginPage.tsx"
 import { NotFoundPage } from "@/pages/NotFoundPage.tsx"
+import { AnalyticsPage } from "@/pages/AnalyticsPage.tsx"
 import { OverviewPage } from "@/pages/OverviewPage.tsx"
 import { ReconciliationPage } from "@/pages/ReconciliationPage.tsx"
 import { ReviewPage } from "@/pages/ReviewPage.tsx"
@@ -27,6 +28,7 @@ export function AppRoutes() {
             <Route path="review" element={<ReviewPage />} />
             <Route path="reconciliation" element={<ReconciliationPage />} />
             <Route path="search" element={<SearchPage />} />
+            <Route path="analytics" element={<AnalyticsPage />} />
             <Route path="documents" element={<DocumentsPage />} />
             <Route
               path="documents/:documentId"

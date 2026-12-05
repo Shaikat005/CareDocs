@@ -49,7 +49,7 @@ class ConfiguredProvider:
                 "AI extraction is off until a provider is enabled "
                 "and external document content is allowed."
             )
-        from app.extraction.quota import reconcile_quota, release_quota, reserve_quota
+        from app.extraction.quota import reconcile_quota, reserve_quota
 
         bounded = context[: self._settings.llm_max_input_chars]
         estimated = max(1, len(bounded) // 4)
@@ -89,13 +89,15 @@ class ConfiguredProvider:
                 timeout=self._settings.llm_timeout_seconds,
             )
         except httpx.TimeoutException as exc:
-            release_quota(self._settings, estimated_tokens=estimated)
-            raise ProviderFailure("The model request timed out.", retryable=True) from exc
+            raise ProviderFailure(
+                "The model request timed out after it was sent. Reserved quota was kept.",
+                retryable=True,
+            ) from exc
         except httpx.HTTPError as exc:
-            release_quota(self._settings, estimated_tokens=estimated)
-            raise ProviderFailure("The model request failed.", retryable=True) from exc
-        if response.status_code >= 400:
-            release_quota(self._settings, estimated_tokens=estimated)
+            raise ProviderFailure(
+                "The model request failed after it was sent. Reserved quota was kept.",
+                retryable=True,
+            ) from exc
         if response.status_code == 429:
             raise ProviderFailure("The model provider rate limit was reached.", retryable=True)
         if response.status_code >= 500:

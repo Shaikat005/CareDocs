@@ -29,7 +29,7 @@ storage/
 uploads/
 evaluation/datasets/
 evaluation/results/
-models/
+/models/
 *.safetensors
 *.gguf
 *.pt

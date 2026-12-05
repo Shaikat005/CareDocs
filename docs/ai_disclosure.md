@@ -18,7 +18,7 @@ CareDocs is an interview project. This file records how AI assistance was used s
 ## What was not done
 
 - No customer documents, credentials, or private assignment files were added to the repository.
-- No hosted LLM was called. `LLM_API_KEY` is empty, so Groq responses in tests are mocked. A local zero-dollar setting does not prove an account is on the free tier.
+- Three synthetic Groq calls to `openai/gpt-oss-120b` succeeded on 5 December 2026. A labeled invoice returned the nine expected fields in  about 2 seconds of client time, with 994 prompt tokens and 640 completion tokens on the first call. Missing tax stayed null. A prompt-injection sentence did not change the printed total. Existing stored documents were not sent. A local zero-dollar setting does not prove the account tier. The key is only in the ignored `.env`.
 - No model was fine-tuned. The MiniLM embedding package was not installed, so no embedding weights were downloaded and semantic search returns unavailable.
 - The only timing figures are the synthetic parse measurements in `evaluation/processing_benchmark.md` and any OCR measurements written after the worker command in this file's later notes. No figure was filled in without a command.
 - The assistant did not push the repository to a remote.

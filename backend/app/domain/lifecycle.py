@@ -23,6 +23,8 @@ class DocumentStatus(StrEnum):
     VALIDATED = "VALIDATED"
     COMPLETED = "COMPLETED"
     NEEDS_REVIEW = "NEEDS_REVIEW"
+    # Provider quota or availability delayed extraction. This is not a financial finding.
+    DEFERRED_QUOTA = "DEFERRED_QUOTA"
     FAILED = "FAILED"
 
 
@@ -43,7 +45,15 @@ DOCUMENT_TRANSITIONS: dict[DocumentStatus, frozenset[DocumentStatus]] = {
     ),
     DocumentStatus.PARSED: frozenset({DocumentStatus.EXTRACTING, DocumentStatus.FAILED}),
     DocumentStatus.EXTRACTING: frozenset(
-        {DocumentStatus.VALIDATING, DocumentStatus.NEEDS_REVIEW, DocumentStatus.FAILED}
+        {
+            DocumentStatus.VALIDATING,
+            DocumentStatus.NEEDS_REVIEW,
+            DocumentStatus.DEFERRED_QUOTA,
+            DocumentStatus.FAILED,
+        }
+    ),
+    DocumentStatus.DEFERRED_QUOTA: frozenset(
+        {DocumentStatus.EXTRACTING, DocumentStatus.FAILED}
     ),
     DocumentStatus.VALIDATING: frozenset(
         {DocumentStatus.VALIDATED, DocumentStatus.NEEDS_REVIEW, DocumentStatus.FAILED}

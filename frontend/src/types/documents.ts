@@ -26,6 +26,7 @@ export type DocumentStats = {
   processing: number
   parsed: number
   needs_review: number
+  deferred?: number
   failed: number
   with_warnings: number
   recent: DocumentSummary[]

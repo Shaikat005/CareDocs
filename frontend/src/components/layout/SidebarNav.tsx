@@ -4,6 +4,7 @@ import {
   Scale,
   Search,
   Upload,
+  BarChart3,
   ClipboardCheck,
 } from "lucide-react"
 import { NavLink } from "react-router"
@@ -17,6 +18,7 @@ const items = [
   { to: "/review", label: "Review", icon: ClipboardCheck, end: false },
   { to: "/reconciliation", label: "Reconciliation", icon: Scale, end: false },
   { to: "/search", label: "Search", icon: Search, end: false },
+  { to: "/analytics", label: "Analytics", icon: BarChart3, end: false },
 ]
 
 type SidebarNavProps = {

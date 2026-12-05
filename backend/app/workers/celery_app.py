@@ -39,6 +39,11 @@ celery_app.conf.update(
             "schedule": 60.0,
             "options": {"queue": "documents"},
         },
+        "resume-deferred-extraction": {
+            "task": "caredocs.documents.resume_deferred",
+            "schedule": 60.0,
+            "options": {"queue": "documents"},
+        },
     },
     broker_connection_retry_on_startup=True,
     broker_transport_options={"visibility_timeout": 7200},
