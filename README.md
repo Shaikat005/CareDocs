@@ -10,7 +10,7 @@ CareDocs is an independent technical interview project. It is not an official Ca
 
 CareDocs is a document intelligence platform for business documents, invoices, and receipts. The intended system extracts structured fields, checks financial consistency, compares records across documents, and makes the results searchable.
 
-This repository contains authenticated upload, digital and scanned document parsing, deterministic invoice extraction, financial validation, review, PDF-to-PDF and PDF-to-spreadsheet reconciliation, and PostgreSQL keyword search. A Groq-compatible extraction adapter is present and stays off unless extraction and external document content are both enabled. Local semantic search needs `sentence-transformers` and is unavailable until that package and model are installed. `PARSED` means the file was read. `VALIDATED` means financial checks finished. Neither status means a model ran.
+This repository contains authenticated upload, digital and scanned document parsing, deterministic invoice extraction, financial validation, review, PDF-to-PDF and PDF-to-spreadsheet reconciliation, and PostgreSQL keyword, semantic, and hybrid search. A Groq-compatible extraction adapter is present and stays off unless extraction and external document content are both enabled. Semantic search uses FastEmbed and ONNX Runtime on CPU with `sentence-transformers/all-MiniLM-L6-v2`. PyTorch is not required. `PARSED` means the file was read. `VALIDATED` means financial checks finished. Neither status means a model ran.
 
 ## Problem statement
 
@@ -47,7 +47,7 @@ The browser calls `/api/v1`. In Docker, nginx serves the frontend and proxies `/
 | Area | Choice | Why it is here |
 | --- | --- | --- |
 | API | Python 3.12, FastAPI, Pydantic v2 | Typed HTTP contracts and OpenAPI |
-| Data | SQLAlchemy 2, Alembic, PostgreSQL, pgvector | Migrations, relational integrity, and future semantic search in one database |
+| Data | SQLAlchemy 2, Alembic, PostgreSQL, pgvector | Migrations, relational integrity, and 384-dimension semantic search in one database |
 | Jobs | Celery and Redis | Asynchronous OCR and model calls without a separate job database |
 | App | React, TypeScript, Vite, Tailwind, shadcn/ui | A strict, component-owned interface |
 | Quality | Ruff, mypy, pytest, ESLint, Prettier, Vitest, Playwright | The checks run in GitHub Actions |

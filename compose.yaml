@@ -69,7 +69,11 @@ services:
       LLM_ALLOW_EXTERNAL_DOCUMENT_CONTENT: ${LLM_ALLOW_EXTERNAL_DOCUMENT_CONTENT:-false}
       LLM_FREE_TIER_ONLY: ${LLM_FREE_TIER_ONLY:-true}
       LLM_ALLOW_PAID_FALLBACK: ${LLM_ALLOW_PAID_FALLBACK:-false}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fastembed}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_CACHE_DIR: /var/lib/caredocs/models
+      EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-8}
+      EMBEDDING_THREADS: ${EMBEDDING_THREADS:-1}
       OCR_LANGUAGE: ${OCR_LANGUAGE:-eng}
       OCR_DPI: ${OCR_DPI:-200}
       OCR_TIMEOUT_SECONDS: ${OCR_TIMEOUT_SECONDS:-30}
@@ -95,6 +99,7 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - document_storage:/var/lib/caredocs/storage
+      - model_cache:/var/lib/caredocs/models
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -135,11 +140,13 @@ services:
         "worker",
         "--beat",
         "--loglevel=INFO",
+        "--concurrency=1",
         "-Q",
         "diagnostics,documents",
       ]
     volumes:
       - document_storage:/var/lib/caredocs/storage
+      - model_cache:/var/lib/caredocs/models
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -187,3 +194,4 @@ volumes:
   postgres_data:
   redis_data:
   document_storage:
+  model_cache:

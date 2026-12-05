@@ -94,7 +94,11 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     llm_model: str = ""
     llm_api_key: SecretStr = SecretStr("")
+    embedding_provider: str = "fastembed"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_cache_dir: str = ""
+    embedding_batch_size: int = Field(default=8, ge=1, le=32)
+    embedding_threads: int = Field(default=1, ge=1, le=4)
     extraction_enabled: bool = False
     llm_timeout_seconds: int = Field(default=60, ge=1, le=300)
     llm_max_input_chars: int = Field(default=12000, ge=500, le=100000)

@@ -71,12 +71,39 @@ def test_keyword_search_reconciliation_and_quota(
     )
     assert denied.status_code == 404
 
+    token = _login(api_client, "search-owner@example.com")
+    indexed = api_client.post(
+        f"/api/v1/documents/{source.id}/index",
+        headers={"X-CSRF-Token": token},
+    )
+    assert indexed.status_code == 200
+    assert indexed.json()["embeddings"] >= 1
+
     semantic = api_client.post(
+        "/api/v1/search",
+        headers={"X-CSRF-Token": token},
+        json={"query": "computer networking equipment", "mode": "semantic"},
+    )
+    assert semantic.status_code == 200
+    assert any(item["filename"] == "source.pdf" for item in semantic.json()["hits"])
+
+    hybrid = api_client.post(
+        "/api/v1/search",
+        headers={"X-CSRF-Token": token},
+        json={"query": "INV-9", "mode": "hybrid"},
+    )
+    assert hybrid.status_code == 200
+    assert hybrid.json()["mode"] == "hybrid"
+    assert any(item["filename"] == "source.pdf" for item in hybrid.json()["hits"])
+
+    other_token = _login(api_client, "search-other@example.com")
+    hidden_semantic = api_client.post(
         "/api/v1/search",
         headers={"X-CSRF-Token": other_token},
         json={"query": "computer networking equipment", "mode": "semantic"},
     )
-    assert semantic.status_code == 503
+    assert hidden_semantic.status_code == 200
+    assert all(item["filename"] != "source.pdf" for item in hidden_semantic.json()["hits"])
 
     capabilities = api_client.get("/api/v1/system/capabilities")
     assert capabilities.status_code == 200

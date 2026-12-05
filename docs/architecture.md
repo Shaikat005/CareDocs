@@ -86,7 +86,7 @@ Retries for recoverable processing errors stop after three attempts. Encrypted, 
 ## Trade-offs
 
 - One deployable API and one worker are enough for the interview system and are easier to test than a set of services. The split is at the task boundary, which is where CPU and model latency actually sit.
-- pgvector keeps future semantic search in PostgreSQL. A separate search cluster can wait until measurements show that PostgreSQL is the limit.
+- pgvector stores 384-dimension MiniLM vectors in PostgreSQL. FastEmbed runs the ONNX model on CPU. A separate vector database was not added.
 - Local disk is simple and shareable through a Compose volume. The storage object returned to the rest of the code is a key, a hash, and a size, so an object-storage implementation can replace the filesystem class later.
 - Job status lives in PostgreSQL rather than Celery's result backend, so history survives Redis and can be queried with the rest of the audit data.
 

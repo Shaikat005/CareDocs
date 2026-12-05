@@ -14,7 +14,7 @@ from app.core.exceptions import AppError
 from app.db.session import get_db
 from app.models.reconciliation import DocumentChunk
 from app.models.records import DocumentSegment, User
-from app.search.embeddings import EmbeddingUnavailable, embed_texts
+from app.search.embeddings import EmbeddingUnavailable, embed_texts, embedding_space_id
 from app.search.keyword import search_keywords
 from app.services.auth import get_current_user, require_csrf
 from app.services.documents import owned_document
@@ -67,7 +67,9 @@ def post_search(
             code="semantic_unavailable",
             status_code=503,
         ) from exc
-    semantic = _semantic(session, user.id, vector, payload.limit)
+    semantic = _semantic(
+        session, user.id, vector, payload.limit, embedding_space_id(settings)
+    )
     if payload.mode == "semantic":
         return SearchResponse(mode="semantic", hits=semantic)
     keyword = _keyword(session, user.id, payload)
@@ -109,7 +111,7 @@ def index_document(
                 segment_key=segment_key,
                 chunk_text=text_value[:2000],
                 embedding=vector,
-                model_name=settings.embedding_model if vector is not None else None,
+                model_name=embedding_space_id(settings) if vector is not None else None,
             )
         )
     session.commit()
@@ -124,7 +126,7 @@ def _keyword(session: Session, owner_id: uuid.UUID, payload: SearchRequest) -> l
 
 
 def _semantic(
-    session: Session, owner_id: uuid.UUID, vector: list[float], limit: int
+    session: Session, owner_id: uuid.UUID, vector: list[float], limit: int, model_name: str
 ) -> list[SearchHit]:
     literal = "[" + ",".join(f"{value:.8f}" for value in vector) + "]"
     rows = session.execute(
@@ -135,11 +137,17 @@ def _semantic(
             JOIN documents d ON d.id = c.document_id
             WHERE c.owner_id = :owner_id
               AND c.embedding IS NOT NULL
+              AND c.model_name = :model_name
             ORDER BY c.embedding <=> CAST(:vector AS vector)
             LIMIT :limit
             """
         ),
-        {"owner_id": owner_id, "vector": literal, "limit": limit},
+        {
+            "owner_id": owner_id,
+            "vector": literal,
+            "limit": limit,
+            "model_name": model_name,
+        },
     )
     return [
         SearchHit(

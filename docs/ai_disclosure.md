@@ -19,7 +19,7 @@ CareDocs is an interview project. This file records how AI assistance was used s
 
 - No customer documents, credentials, or private assignment files were added to the repository.
 - Three synthetic Groq calls to `openai/gpt-oss-120b` succeeded on 5 December 2026. A labeled invoice returned the nine expected fields in  about 2 seconds of client time, with 994 prompt tokens and 640 completion tokens on the first call. Missing tax stayed null. A prompt-injection sentence did not change the printed total. Existing stored documents were not sent. A local zero-dollar setting does not prove the account tier. The key is only in the ignored `.env`.
-- No model was fine-tuned. The MiniLM embedding package was not installed, so no embedding weights were downloaded and semantic search returns unavailable.
+- No model was fine-tuned. Semantic search uses FastEmbed 0.7.4 and ONNX Runtime 1.32.0 with the Qdrant ONNX export of `sentence-transformers/all-MiniLM-L6-v2`, snapshot `d13954661f83248295ba75c1ed411eef3b7b936e`. PyTorch was not installed. Groq and this embedding runtime are engineering choices, not assignment requirements.
 - The only timing figures are the synthetic parse measurements in `evaluation/processing_benchmark.md` and any OCR measurements written after the worker command in this file's later notes. No figure was filled in without a command.
 - The assistant did not push the repository to a remote.
 

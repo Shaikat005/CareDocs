@@ -9,12 +9,13 @@ dependencies = [
     "argon2-cffi>=25.1,<26",
     "celery[redis]>=5.7,<6",
     "fastapi>=0.165,<1",
+    "fastembed>=0.7,<0.8",
     "opencv-python-headless>=4.10,<5",
     "openpyxl>=3.1,<4",
     "pandas>=2.2,<3",
     "pdfplumber>=0.11,<0.12",
     "pgvector>=0.5,<0.6",
-    "pillow>=11,<13",
+    "pillow>=11,<12",
     "psycopg[binary]>=3.3,<4",
     "pydantic>=2.14,<3",
     "pydantic-settings>=2.16,<3",
@@ -99,8 +100,10 @@ module = [
     "pandas.*",
     "argon2",
     "argon2.*",
-    "sentence_transformers",
-    "sentence_transformers.*",
+    "fastembed",
+    "fastembed.*",
+    "onnxruntime",
+    "onnxruntime.*",
 ]
 ignore_missing_imports = true
 

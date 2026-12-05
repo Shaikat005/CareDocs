@@ -67,7 +67,7 @@ Assignment requirements are separate from extra engineering work. Extra work is 
 | Extracted text and source references | `document_segments` | Upload test reads `INV-42` back from content. Tables are stored by the parsers. | Implemented | Assignment |
 | Invoices, validation, corrections, embeddings, reconciliation | `0004_search` | The integration fixture upgraded and downgraded through `0004_search` on `caredocs_test`. `document_chunks.embedding` is a nullable 384-dimension vector. No embedding row was written. | Partial | Assignment |
 | Processing history | `processing_attempts` | Migration and failure tests. History API is implemented. | Implemented | Assignment |
-| Keyword and semantic search | `POST /api/v1/search` | Keyword search returned `INV-9` for the owner and omitted another owner's document. The embedding model name is configured. `sentence-transformers` is not installed because the host had about 1.7 GiB available and swap was full, so semantic and hybrid retrieval remain unavailable. | Partial | Assignment |
+| Keyword and semantic search | `POST /api/v1/search` | Keyword search returned `INV-9` for the owner and omitted another owner's document. FastEmbed 0.7.4 with ONNX Runtime 1.32.0 embedded `sentence-transformers/all-MiniLM-L6-v2` as 384-dimension normalized vectors. Semantic and hybrid search then returned the owner's networking document and omitted it for another user. | Implemented | Assignment |
 
 ## Frontend
 
