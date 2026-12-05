@@ -1,0 +1,12 @@
+# Local development conveniences. Docker Compose loads this file automatically.
+# Database and Redis stay bound to loopback. Use `docker compose -f compose.yaml`
+# when those ports should not be published on the host.
+
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5434:5432"
+
+  redis:
+    ports:
+      - "127.0.0.1:6380:6379"

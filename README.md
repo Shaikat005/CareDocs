@@ -1,0 +1,250 @@
+# CareDocs
+
+**AI-Powered Document Intelligence System**
+
+*Extract. Validate. Reconcile.*
+
+CareDocs is an independent technical interview project. It is not an official Care Guide product and does not use Care Guide branding or assets.
+
+## Description
+
+CareDocs is a document intelligence platform for business documents, invoices, and receipts. The intended system extracts structured fields, checks financial consistency, compares records across documents, and makes the results searchable.
+
+This repository contains authenticated upload, digital and scanned document parsing, deterministic invoice extraction, financial validation, review, PDF-to-PDF and PDF-to-spreadsheet reconciliation, and PostgreSQL keyword search. A Groq-compatible extraction adapter is present and stays off unless extraction and external document content are both enabled. Local semantic search needs `sentence-transformers` and is unavailable until that package and model are installed. `PARSED` means the file was read. `VALIDATED` means financial checks finished. Neither status means a model ran.
+
+## Problem statement
+
+Financial documents arrive as digital PDFs, scans, images, and spreadsheets. Reading them by hand is slow, and inconsistent totals, duplicate invoices, and mismatched records are easy to miss. CareDocs is meant to turn those files into structured, reviewable records with evidence for each extracted value.
+
+## Objectives
+
+- Accept multiple documents and process them asynchronously.
+- Extract invoice fields without inventing missing values.
+- Validate totals, tax, and line items, and flag records that need review.
+- Compare PDF and spreadsheet records and report discrepancies.
+- Keep processing history, corrections, and search indexes auditable.
+- Measure accuracy and throughput instead of assuming them.
+
+## Architecture
+
+CareDocs is a modular monolith. FastAPI serves HTTP. Celery workers perform slow work. Redis transports task messages. PostgreSQL is the system of record, including future vector search through pgvector. Original files live on a filesystem volume, not in the database.
+
+```mermaid
+flowchart LR
+  browser[React application] --> api[FastAPI]
+  api --> postgres[(PostgreSQL + pgvector)]
+  api --> storage[File storage]
+  api --> redis[(Redis)]
+  redis --> worker[Celery worker]
+  worker --> postgres
+  worker --> storage
+```
+
+The browser calls `/api/v1`. In Docker, nginx serves the frontend and proxies `/api` to FastAPI. The API writes durable job rows before publishing a Redis message. The worker updates those rows. See `docs/architecture.md`.
+
+## Technology stack
+
+| Area | Choice | Why it is here |
+| --- | --- | --- |
+| API | Python 3.12, FastAPI, Pydantic v2 | Typed HTTP contracts and OpenAPI |
+| Data | SQLAlchemy 2, Alembic, PostgreSQL, pgvector | Migrations, relational integrity, and future semantic search in one database |
+| Jobs | Celery and Redis | Asynchronous OCR and model calls without a separate job database |
+| App | React, TypeScript, Vite, Tailwind, shadcn/ui | A strict, component-owned interface |
+| Quality | Ruff, mypy, pytest, ESLint, Prettier, Vitest, Playwright | The checks run in GitHub Actions |
+| Runtime | Docker Compose, uv, npm | One command starts the interview environment |
+
+Kubernetes, microservices, model fine-tuning, and a chat interface are intentionally out of scope.
+
+## Current status
+
+Working now:
+
+- API liveness, readiness, system metadata, request IDs, and consistent errors.
+- Session login with Argon2id, an HttpOnly cookie, and CSRF protection on document changes.
+- Upload of PDF, JPEG, PNG, TIFF, XLSX, XLS, and CSV, with per-file rejection reasons.
+- Digital PDF text and tables, spreadsheet and CSV parsing, and page-level OCR routing.
+- Celery document parsing with an outbox, progress, history, and retry. The diagnostic task remains.
+- React sign-in, upload, document list, and document inspection.
+
+Not implemented yet:
+
+- LLM invoice extraction, financial validation, reconciliation, corrections, and keyword or semantic search.
+- A measured OCR accuracy set. The digital-PDF timing in `evaluation/processing_benchmark.md` is a synthetic parse benchmark, not an extraction score.
+
+pgvector is installed and unused. A file hash is not duplicate-invoice detection. Empty LLM settings do not extract invoices.
+
+## Prerequisites
+
+- Docker and Docker Compose
+- Git
+- For local checks without containers: uv, Python 3.12, Node.js 22, and npm
+
+The host Python may be newer than 3.12. The backend pins 3.12 and uv installs it.
+
+## Quick start
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose ps
+```
+
+- Application: http://127.0.0.1:8080
+- API docs: http://127.0.0.1:8000/docs
+- OpenAPI: http://127.0.0.1:8000/openapi.json
+
+```bash
+curl --fail http://127.0.0.1:8000/api/v1/health/live
+curl --fail http://127.0.0.1:8000/api/v1/health/ready
+```
+
+The development Compose file publishes PostgreSQL on `127.0.0.1:5434` and Redis on `127.0.0.1:6380`. Those host ports avoid the common local ports 5432 and 6379. `docker compose -f compose.yaml up` keeps the database and Redis off the host entirely. The API remains on `127.0.0.1:8000` and the web application on `127.0.0.1:8080`.
+
+## Environment
+
+`.env.example` lists every supported variable. The local database password is a development default, not a production secret. `LLM_API_KEY` stays empty. Parsing does not call a hosted model.
+
+Create a local user after the stack is up:
+
+```bash
+docker compose exec -T backend python -m app.cli.create_user --email you@example.com --password 'a-local-password'
+```
+
+Inside Compose, the API and worker use the service hostnames `postgres` and `redis`. The frontend build does not receive backend secrets. It calls relative `/api` URLs.
+
+## Development commands
+
+```bash
+make up
+make logs
+make ps
+make down
+make migrate
+make diagnostic
+make diagnostic-fail
+make pgvector
+```
+
+Backend, from `backend/`:
+
+```bash
+uv sync --locked
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uv run celery -A app.workers.celery_app:celery_app worker --loglevel=INFO -Q diagnostics,documents
+```
+
+Frontend, from `frontend/`:
+
+```bash
+npm ci
+npm run dev
+```
+
+The Vite server proxies `/api` to `http://127.0.0.1:8000`.
+
+## Testing
+
+Backend:
+
+```bash
+cd backend
+uv sync --locked
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy app
+uv run pytest
+```
+
+`pytest` includes integration tests when PostgreSQL and Redis are reachable. With the development Compose ports, run:
+
+```bash
+cd backend
+TEST_POSTGRES_PORT=5434 TEST_REDIS_URL=redis://127.0.0.1:6380/1 uv run pytest
+```
+
+The tests use the database `caredocs_test` and Redis database 1. They skip, with an explicit reason, when the services are not running. GitHub Actions publishes the service containers on ports 5432 and 6379, which matches the test defaults, so CI does not set those variables.
+
+Frontend:
+
+```bash
+cd frontend
+npm ci
+npm run lint
+npm run format:check
+npm run typecheck
+npm run test
+npm run build
+npm run test:e2e
+```
+
+The Playwright smoke test starts Vite unless `PLAYWRIGHT_BASE_URL` is already set.
+
+Infrastructure diagnostic, with the stack running:
+
+```bash
+docker compose exec -T backend python -m app.workers.cli
+docker compose exec -T backend python -m app.workers.cli --fail
+```
+
+This diagnostic does not process a document. Document parsing is `caredocs.documents.parse`, started by an authenticated upload. The processing design is `docs/document_processing.md`. The synthetic timing run is `evaluation/processing_benchmark.md`.
+
+## API
+
+Interactive documentation is at `/docs`. The foundation routes are:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/` | Product name, tagline, and version |
+| GET | `/api/v1/health/live` | Process liveness |
+| GET | `/api/v1/health/ready` | PostgreSQL and Redis checks |
+| GET | `/api/v1/system/info` | Safe application metadata |
+| POST | `/api/v1/auth/login` | Create a session cookie |
+| POST | `/api/v1/auth/logout` | Revoke the session |
+| GET | `/api/v1/auth/me` | Current user |
+| POST | `/api/v1/documents/upload` | Multi-file upload |
+| GET | `/api/v1/documents` | The signed-in user's documents |
+| GET | `/api/v1/documents/stats` | Counts for that user |
+| GET | `/api/v1/documents/{id}` | Metadata |
+| GET | `/api/v1/documents/{id}/status` | Progress |
+| GET | `/api/v1/documents/{id}/content` | A page of extracted segments |
+| GET | `/api/v1/documents/{id}/history` | Attempts |
+| GET | `/api/v1/documents/{id}/file` | Original bytes |
+| POST | `/api/v1/documents/{id}/retry` | Requeue a failed parse |
+| GET | `/openapi.json` | OpenAPI schema |
+
+Document routes require the session cookie. Upload, logout, and retry also require `X-CSRF-Token`. Readiness returns HTTP 503 when a dependency is down. Responses include `X-Request-ID`. There is no endpoint that runs an arbitrary background task.
+
+## Repository structure
+
+```text
+caredocs/
+├── backend/          FastAPI, Celery, Alembic, tests
+├── frontend/         React application
+├── docs/             Architecture, schema, security, traceability
+├── evaluation/       Benchmark script and the synthetic timing report
+├── prompts/          AI-assisted development prompt
+├── scripts/          Diagnostic helpers
+├── compose.yaml
+└── README.md
+```
+
+## Security
+
+Sessions, owner checks, and file handling are described in `docs/security.md`. The API does not return connection strings or secrets. Storage keys are generated. User filenames are metadata, not paths.
+
+## Known limitations
+
+- Invoice extraction, validation, reconciliation, and search are not built.
+- Host machines without Tesseract skip OCR tests. The worker image installs Tesseract and English language data.
+- A 1,000-page scanned OCR benchmark was not run. The digital benchmark does not stand in for it.
+- Readiness proves connectivity, not throughput.
+- Celery delivery is at-least-once. It is not exactly-once. Run beat on one worker.
+- The local filesystem storage is for development and demonstration.
+- The development database password is the documented default.
+- GitHub Actions is configured in this repository. A remote run has not been verified here.
+- No license has been selected.
+
+## Planned functionality
+
+Structured extraction with evidence, financial checks, cross-document comparison, corrections, keyword and semantic search, and a labeled extraction evaluation. The mapping from requirements to modules is `docs/requirements_traceability.md`.

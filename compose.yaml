@@ -1,0 +1,184 @@
+name: caredocs
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-caredocs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-caredocs}
+      POSTGRES_DB: ${POSTGRES_DB:-caredocs}
+    command: ["postgres", "-c", "timezone=UTC"]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-caredocs} -d ${POSTGRES_DB:-caredocs}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  migrate:
+    build:
+      context: ./backend
+      target: runtime
+    environment: &app_env
+      APP_NAME: CareDocs
+      APP_ENV: ${APP_ENV:-development}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-caredocs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-caredocs}
+      POSTGRES_DB: ${POSTGRES_DB:-caredocs}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_WORKER_CONCURRENCY: ${CELERY_WORKER_CONCURRENCY:-2}
+      STORAGE_ROOT: /var/lib/caredocs/storage
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-209715200}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      FRONTEND_URL: http://127.0.0.1:8080
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      OCR_LANGUAGE: ${OCR_LANGUAGE:-eng}
+      OCR_DPI: ${OCR_DPI:-200}
+      OCR_TIMEOUT_SECONDS: ${OCR_TIMEOUT_SECONDS:-30}
+      PROCESSING_MAX_PAGES: ${PROCESSING_MAX_PAGES:-1000}
+      PROCESSING_TASK_SOFT_TIME_LIMIT_SECONDS: ${PROCESSING_TASK_SOFT_TIME_LIMIT_SECONDS:-900}
+      PROCESSING_TASK_TIME_LIMIT_SECONDS: ${PROCESSING_TASK_TIME_LIMIT_SECONDS:-1200}
+      PROCESSING_STALE_AFTER_SECONDS: ${PROCESSING_STALE_AFTER_SECONDS:-1260}
+      MAX_UPLOAD_FILES: ${MAX_UPLOAD_FILES:-20}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backend
+      target: runtime
+    environment:
+      <<: *app_env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - document_storage:/var/lib/caredocs/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    init: true
+    stop_grace_period: 20s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+
+  worker:
+    build:
+      context: ./backend
+      target: worker
+    environment:
+      <<: *app_env
+    command:
+      [
+        "celery",
+        "-A",
+        "app.workers.celery_app:celery_app",
+        "worker",
+        "--beat",
+        "--loglevel=INFO",
+        "-Q",
+        "diagnostics,documents",
+      ]
+    volumes:
+      - document_storage:/var/lib/caredocs/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "celery",
+          "-A",
+          "app.workers.celery_app:celery_app",
+          "inspect",
+          "ping",
+        ]
+      interval: 20s
+      timeout: 15s
+      retries: 5
+      start_period: 25s
+    init: true
+    stop_grace_period: 30s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1536M
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+volumes:
+  postgres_data:
+  redis_data:
+  document_storage:

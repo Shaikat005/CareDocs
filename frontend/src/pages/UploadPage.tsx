@@ -1,0 +1,147 @@
+import { useState, type DragEvent, type FormEvent } from "react"
+import { Link } from "react-router"
+
+import { PageHeader } from "@/components/layout/PageHeader.tsx"
+import { ErrorState } from "@/components/states/ErrorState.tsx"
+import { Button } from "@/components/ui/button.tsx"
+import { ApiError } from "@/services/api.ts"
+import { uploadFiles } from "@/services/documents.ts"
+import type { UploadFileResult } from "@/types/documents.ts"
+
+const ACCEPT = ".pdf,.jpg,.jpeg,.png,.tif,.tiff,.xlsx,.xls,.csv"
+
+export function UploadPage() {
+  const [files, setFiles] = useState<File[]>([])
+  const [results, setResults] = useState<UploadFileResult[]>([])
+  const [progress, setProgress] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  function addFiles(list: FileList | null) {
+    if (!list) {
+      return
+    }
+    setFiles((current) => [...current, ...Array.from(list)])
+  }
+
+  function onDrop(event: DragEvent) {
+    event.preventDefault()
+    addFiles(event.dataTransfer.files)
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (files.length === 0) {
+      return
+    }
+    setError(null)
+    setProgress(0)
+    try {
+      const uploaded = await uploadFiles(files, setProgress)
+      setResults(uploaded)
+      setFiles([])
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError ? caught.message : "The upload failed."
+      )
+    } finally {
+      setProgress(null)
+    }
+  }
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <PageHeader
+        title="Upload"
+        description="PDF, JPG, PNG, TIFF, XLSX, XLS, and CSV. Files are parsed in the background. This step does not extract invoice fields."
+      />
+      <form
+        onSubmit={(event) => void onSubmit(event)}
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={onDrop}
+        className="rounded-xl border border-dashed border-border bg-white p-6"
+      >
+        <p className="text-sm text-navy">
+          Drop files here or choose them from this computer.
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Supported formats: PDF, JPG, PNG, TIFF, XLSX, XLS, CSV.
+        </p>
+        <input
+          aria-label="Choose documents"
+          className="mt-4 block w-full text-sm"
+          type="file"
+          accept={ACCEPT}
+          multiple
+          onChange={(event) => addFiles(event.target.files)}
+        />
+        {files.length > 0 ? (
+          <ul className="mt-4 divide-y divide-border text-sm">
+            {files.map((file) => (
+              <li
+                key={`${file.name}-${file.size}-${file.lastModified}`}
+                className="flex justify-between py-2"
+              >
+                <span>{file.name}</span>
+                <span className="text-muted-foreground">
+                  {formatBytes(file.size)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {progress !== null ? (
+          <p className="mt-4 text-sm text-navy" role="status">
+            Uploading {Math.round(progress * 100)}%
+          </p>
+        ) : null}
+        <Button
+          type="submit"
+          className="mt-4"
+          disabled={files.length === 0 || progress !== null}
+        >
+          Upload
+        </Button>
+      </form>
+      {error ? (
+        <ErrorState
+          title="Upload failed"
+          description={error}
+          onRetry={() => setError(null)}
+        />
+      ) : null}
+      {results.length > 0 ? (
+        <ul className="divide-y divide-border rounded-xl border border-border bg-white">
+          {results.map((result) => (
+            <li
+              key={`${result.filename}-${result.document_id ?? result.code}`}
+              className="px-4 py-3 text-sm"
+            >
+              <p className="font-medium text-navy">{result.filename}</p>
+              <p className={result.accepted ? "text-teal" : "text-destructive"}>
+                {result.message}
+              </p>
+              {result.document_id ? (
+                <Link
+                  className="text-navy underline"
+                  to={`/documents/${result.document_id}`}
+                >
+                  Open document
+                </Link>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  )
+}
+
+function formatBytes(size: number) {
+  if (size < 1024) {
+    return `${size} B`
+  }
+  if (size < 1024 * 1024) {
+    return `${(size / 1024).toFixed(0)} KB`
+  }
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`
+}
