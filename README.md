@@ -60,18 +60,22 @@ Kubernetes, microservices, model fine-tuning, and a chat interface are intention
 Working now:
 
 - API liveness, readiness, system metadata, request IDs, and consistent errors.
-- Session login with Argon2id, an HttpOnly cookie, and CSRF protection on document changes.
+- Registration and session login with Argon2id, an HttpOnly cookie, and CSRF protection.
 - Upload of PDF, JPEG, PNG, TIFF, XLSX, XLS, and CSV, with per-file rejection reasons.
 - Digital PDF text and tables, spreadsheet and CSV parsing, and page-level OCR routing.
-- Celery document parsing with an outbox, progress, history, and retry. The diagnostic task remains.
-- React sign-in, upload, document list, and document inspection.
+- Celery document parsing with an outbox, progress, history, and retry.
+- Deterministic invoice extraction, financial validation, review, and reconciliation.
+- Keyword search, plus semantic and hybrid search through FastEmbed and ONNX Runtime. The model is `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions). PyTorch is not required.
+- A Groq adapter for `openai/gpt-oss-120b`. It stays on the free-tier settings in `.env`. Paid fallback is off and the spend cap is zero.
 
-Not implemented yet:
+Measured on 6 December 2026, and not assumed:
 
-- LLM invoice extraction, financial validation, reconciliation, corrections, and keyword or semantic search.
-- A measured OCR accuracy set. The digital-PDF timing in `evaluation/processing_benchmark.md` is a synthetic parse benchmark, not an extraction score.
+- Backend `pytest tests` on isolated database `caredocs_test`: 103 passed, 1 skipped, exit 0. Coverage 74%.
+- Frontend Vitest: 4 passed, exit 0.
+- Held-out deterministic extraction is in `evaluation/heldout/v1/deterministic_score.json`. Digital present-field accuracy was 120/120. Overall present-field accuracy, including four narrative invoices the deterministic parser missed, was 464/493.
+- Live Groq evaluation was not run. A request to the Groq models endpoint returned HTTP 403, so free-tier inference was not confirmed.
 
-pgvector is installed and unused. A file hash is not duplicate-invoice detection. Empty LLM settings do not extract invoices.
+`PARSED` means the file was read. `VALIDATED` means financial checks finished. Neither status means a model ran. A file hash is not duplicate-invoice detection.
 
 ## Prerequisites
 

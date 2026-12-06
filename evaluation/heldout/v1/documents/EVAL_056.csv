@@ -1,0 +1,3 @@
+invoice_number,invoice_date,supplier_name,customer_name,subtotal,tax,total,currency
+EV-0951,2026-04-15,Adventure Works,Plainfield Schools,33.00,3.30,36.30,USD
+EV-0961,2026-02-15,Contoso Logistics,Harbor Desk Co,50.00,,50.00,EUR

@@ -1,0 +1,3 @@
+invoice_number,invoice_date,supplier_name,customer_name,subtotal,tax,total,currency
+EV-0950,2026-03-15,Fabrikam Parts,Summit Clinics,93.00,9.30,102.30,GBP
+EV-0960,2026-01-15,Northwind Traders,Alpine Retail,23.00,,23.00,USD

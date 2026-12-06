@@ -44,6 +44,10 @@ _RECOVERED_TABLE = (
     "The detected table did not include every text row, "
     "so columns were recovered from the page text."
 )
+_AMBIGUOUS_TABLE = (
+    "Line columns were not recovered because a row has more numeric values "
+    "than quantity, unit price, and amount."
+)
 
 
 def iter_pdf_segments(path: Path, limits: ProcessingLimits) -> Iterator[ContentSegment]:
@@ -346,7 +350,9 @@ def _number(value: object) -> float:
 def _choose_tables(
     text: str, tables: list[list[list[str | None]]]
 ) -> tuple[list[list[list[str | None]]], list[str]]:
-    recovered = _recover_line_rows(text)
+    recovered, ambiguous = _recover_line_rows(text)
+    if ambiguous:
+        return tables, [_AMBIGUOUS_TABLE]
     detected_rows = sum(max(0, len(table) - 1) for table in tables)
     detected_columns = max((len(row) for table in tables for row in table[:1] if row), default=0)
     if recovered and (len(recovered) - 1 > detected_rows or detected_columns < 2):
@@ -354,12 +360,12 @@ def _choose_tables(
     return tables, []
 
 
-def _recover_line_rows(text: str) -> list[list[str | None]] | None:
-    """Split a line into description, quantity, price, and amount."""
+def _recover_line_rows(text: str) -> tuple[list[list[str | None]] | None, bool]:
+    """Split a four-column line. Extra trailing numbers make the row ambiguous."""
     lines = [line.strip() for line in text.splitlines()]
     start = next((index for index, line in enumerate(lines) if _LINE_HEADER.match(line)), None)
     if start is None:
-        return None
+        return None, False
     rows: list[list[str | None]] = [["Description", "Qty", "Unit price", "Amount"]]
     for line in lines[start + 1 :]:
         if not line:
@@ -367,22 +373,28 @@ def _recover_line_rows(text: str) -> list[list[str | None]] | None:
         if _LINE_STOP.match(line):
             break
         parts = line.split()
-        if len(parts) < 4:
+        numeric_tail = 0
+        for token in reversed(parts):
+            if _NUMBER_TOKEN.match(token) is None:
+                break
+            numeric_tail += 1
+        decimal_tail = 0
+        for token in reversed(parts[-numeric_tail:] if numeric_tail else []):
+            if "." not in token:
+                break
+            decimal_tail += 1
+        if decimal_tail > 2 or (decimal_tail == 0 and numeric_tail > 3):
+            return None, True
+        if len(parts) < 4 or numeric_tail < 3:
             continue
         amount, price, quantity = parts[-1], parts[-2], parts[-3]
-        if not (
-            _NUMBER_TOKEN.match(amount)
-            and _NUMBER_TOKEN.match(price)
-            and _NUMBER_TOKEN.match(quantity)
-        ):
-            continue
         description = " ".join(parts[:-3]).strip()
         if not description:
             continue
         rows.append([description, quantity, price, amount])
     if len(rows) < 2:
-        return None
-    return rows
+        return None, False
+    return rows, False
 
 
 def _table(page_number: int, index: int, rows: list[list[str | None]]) -> ExtractedTable:

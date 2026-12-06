@@ -36,6 +36,22 @@ The intended layout is:
 
 ## Current status
 
-No invoice-extraction dataset has been labeled. No field accuracy is available.
+Held-out set `heldout-2026-12-06` is in `evaluation/heldout/v1`. Scores, the parser benchmark, and the written report are beside it. Regenerate with:
+
+```bash
+cd backend
+uv run python ../evaluation/heldout/generate_dataset.py
+uv run python ../evaluation/heldout/score_deterministic.py
+uv run python ../evaluation/heldout/score_validation.py
+uv run python ../evaluation/heldout/score_retrieval.py
+uv run python ../evaluation/benchmark_processing.py
+```
+
+Isolated tests:
+
+```bash
+cd backend
+TEST_POSTGRES_PORT=5434 TEST_REDIS_URL=redis://127.0.0.1:6380/1 uv run pytest tests
+```
 
 `evaluation/benchmark_processing.py` measured synthetic digital PDF, XLSX, and CSV parsing on this machine. The write-up is `evaluation/processing_benchmark.md`. OCR quality and a 1,000-page scanned run were not measured. Those digital timings are not extraction accuracy and are not a production rate.

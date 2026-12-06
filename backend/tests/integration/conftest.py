@@ -11,7 +11,7 @@ import tempfile
 import time
 from collections.abc import Iterator
 from pathlib import Path
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlparse
 
 import pytest
 import redis
@@ -21,7 +21,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.db.session import get_session_factory, reset_engine
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -61,7 +61,9 @@ def migrated_database() -> Iterator[None]:
     except Exception as exc:
         pytest.skip(f"PostgreSQL is not available ({type(exc).__name__})")
 
-    database = get_settings().postgres_db
+    settings = get_settings()
+    database = settings.postgres_db
+    _refuse_live_targets(settings)
     if _DATABASE_NAME.fullmatch(database) is None:
         raise RuntimeError("Refusing to create a database with an unexpected name")
     with admin.connect() as connection:
@@ -76,11 +78,35 @@ def migrated_database() -> Iterator[None]:
     get_settings.cache_clear()
     reset_engine()
     config = Config(str(BACKEND_ROOT / "alembic.ini"))
+    _assert_connected_database(get_settings().postgres_db)
     command.upgrade(config, "head")
+    _assert_connected_database(get_settings().postgres_db)
     command.downgrade(config, "base")
     command.upgrade(config, "head")
     yield
     reset_engine()
+
+
+def _refuse_live_targets(settings: Settings) -> None:
+    database = settings.postgres_db
+    if database == "caredocs" or not database.endswith("_test"):
+        raise RuntimeError(
+            "Refusing to migrate a database whose name is not a dedicated test database."
+        )
+    redis_url = urlparse(settings.redis_url)
+    redis_db = (redis_url.path or "/0").removeprefix("/") or "0"
+    if redis_db == "0":
+        raise RuntimeError("Refusing to flush Redis database 0, which is the application cache.")
+
+
+def _assert_connected_database(expected: str) -> None:
+    from app.db.session import get_engine
+
+    engine = get_engine()
+    with engine.connect() as connection:
+        current = connection.execute(text("SELECT current_database()")).scalar()
+    if current != expected or not str(current).endswith("_test"):
+        raise RuntimeError("The connected database is not the isolated test database.")
 
 
 @pytest.fixture

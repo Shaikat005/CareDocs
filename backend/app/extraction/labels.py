@@ -13,7 +13,10 @@ from app.extraction.segmentation import InvoiceSpan
 from app.extraction.tabular import lines_from_tables
 
 _LABELS: tuple[tuple[str, str], ...] = (
-    ("invoice_number", r"(?i)\b(?:invoice|inv)\.?\s*(?:no|number|#)\.?\s*[:#-]?\s*(\S+)"),
+    (
+        "invoice_number",
+        r"(?i)\b(?:invoice|inv)\.?\s*(?:no|number|#)\.?\s*[:#-]?\s*(\S+)",
+    ),
     ("invoice_date", r"(?i)\b(?:invoice date|date)\s*[:#-]?\s*([0-9][0-9./-]{6,})"),
     (
         "supplier_name",
@@ -48,13 +51,24 @@ def extract_labeled(span: InvoiceSpan) -> InvoiceDraft:
         parsed_date = None
     if any(item[2] for item in money.values()):
         warnings.append("A monetary value is ambiguous and was not normalized.")
+    line_items = lines_from_tables(span.segments) or None
+    financial = _financial_document(text, values, span, line_items)
     document_type: DocumentKind = "invoice"
-    if re.search(r"(?i)\breceipt\b", text) and values["invoice_number"] is None:
-        document_type = "receipt"
     if re.search(r"(?i)\bcredit note\b", text):
         document_type = "credit_note"
-    if values["invoice_number"] is None and values["total"] is None and not span.invoice_number:
+    elif re.search(r"(?i)\breceipt\b", text) and values["invoice_number"] is None:
+        document_type = "receipt"
+    elif not financial:
         document_type = "non_invoice"
+    if (
+        financial
+        and values["invoice_number"] is None
+        and values["total"] is None
+        and not span.invoice_number
+    ):
+        warnings.append(
+            "This looks like a financial document, but the invoice number and total were not found."
+        )
     total, total_currency, total_ambiguous = money["total"]
     subtotal, _, subtotal_ambiguous = money["subtotal"]
     tax, _, tax_ambiguous = money["tax"]
@@ -73,11 +87,33 @@ def extract_labeled(span: InvoiceSpan) -> InvoiceDraft:
         subtotal_raw=values["subtotal"],
         tax_raw=values["tax"],
         total_raw=values["total"],
-        line_items=lines_from_tables(span.segments) or None,
+        line_items=line_items,
         warnings=warnings,
         method="deterministic",
         segment_keys=[segment.segment_key for segment in span.segments],
     )
+
+
+_FINANCIAL = re.compile(
+    r"(?i)\b(?:invoice|receipt|credit note|subtotal|amount due|unit price|qty|quantity)\b"
+)
+
+
+def _financial_document(
+    text: str,
+    values: dict[str, str | None],
+    span: InvoiceSpan,
+    line_items: list[object] | None,
+) -> bool:
+    """A missing number or total does not by itself make a document unrelated."""
+    if span.invoice_number or line_items:
+        return True
+    labeled = ("invoice_number", "subtotal", "tax", "total")
+    if any(values[name] for name in labeled):
+        return True
+    if values["supplier_name"] and re.search(r"\b\d+\.\d{2}\b", text):
+        return True
+    return _FINANCIAL.search(text) is not None
 
 
 def _first(pattern: str, text: str) -> str | None:

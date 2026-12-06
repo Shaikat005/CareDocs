@@ -14,6 +14,7 @@ import pytest
 
 from app.extraction.contracts import InvoiceDraft, LineItemDraft
 from app.extraction.evidence import verify_draft
+from app.extraction.labels import extract_labeled
 from app.extraction.normalization import parse_money
 from app.extraction.segmentation import group_segments, invoice_numbers
 from app.extraction.tabular import extract_tables, lines_from_tables
@@ -178,6 +179,56 @@ def test_a_file_named_like_an_invoice_stays_a_non_invoice(tmp_path: Path) -> Non
     assert [draft.document_type for draft in drafts] == ["non_invoice"]
     assert drafts[0].invoice_number is None
     assert drafts[0].total is None
+
+
+def test_financial_wording_without_a_number_or_total_stays_financial() -> None:
+    notes = extract_labeled(group_segments([_model("page:1", "Warehouse meeting notes.")])[0])
+    report = extract_labeled(
+        group_segments([_model("page:1", "Quarterly operations report for the warehouse team.")])[0]
+    )
+    incomplete = extract_labeled(
+        group_segments(
+            [_model("page:1", "INVOICE\nSupplier: Northwind\nDescription of services follows.")]
+        )[0]
+    )
+    receipt = extract_labeled(
+        group_segments([_model("page:1", "Receipt\nSupplier: Northwind\nPaid in full.")])[0]
+    )
+    assert notes.document_type == "non_invoice"
+    assert report.document_type == "non_invoice"
+    assert incomplete.document_type == "invoice"
+    assert incomplete.invoice_number is None
+    assert incomplete.total is None
+    assert receipt.document_type == "receipt"
+
+
+def test_same_invoice_number_with_different_suppliers_stays_separate() -> None:
+    first = _model("page:1", "Invoice number: INV-1\nSupplier: Northwind\nTotal: 10.00")
+    second = _model("page:2", "Invoice number: INV-1\nSupplier: Contoso\nTotal: 12.00")
+    spans = group_segments([first, second])
+    assert len(spans) == 2
+    assert [span.supplier_name for span in spans] == ["Northwind", "Contoso"]
+
+
+def test_a_continued_page_with_the_same_identity_stays_together() -> None:
+    first = _model("page:1", "Invoice number: INV-7\nSupplier: Northwind\nContinued on next page")
+    second = _model("page:2", "Invoice number: INV-7\nSupplier: Northwind\nTotal: 10.00")
+    spans = group_segments([first, second])
+    assert len(spans) == 1
+    assert [segment.segment_key for segment in spans[0].segments] == ["page:1", "page:2"]
+
+
+def test_extra_numeric_columns_are_not_interpreted_as_quantity() -> None:
+    text = "\n".join(
+        [
+            "Description Qty Unit price Amount",
+            "Cable 2 10.00 1.00 19.00",
+        ]
+    )
+    rows, warnings = _choose_tables(text, [[["Cable"]]])
+    assert rows == [[["Cable"]]]
+    assert warnings
+    assert "not recovered" in warnings[0]
 
 
 def test_legacy_xls_uses_structured_headers(tmp_path: Path) -> None:

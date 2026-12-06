@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 
@@ -171,7 +172,7 @@ def test_upgrade_from_the_initial_schema_quarantines_ownerless_documents(
     env["POSTGRES_DB"] = name
     backend = Path(__file__).resolve().parents[2]
     subprocess.run(
-        ["uv", "run", "alembic", "upgrade", "0001_initial"],
+        [sys.executable, "-m", "alembic", "upgrade", "0001_initial"],
         cwd=backend,
         env=env,
         check=True,
@@ -195,7 +196,7 @@ def test_upgrade_from_the_initial_schema_quarantines_ownerless_documents(
         )
         probe.commit()
     subprocess.run(
-        ["uv", "run", "alembic", "upgrade", "head"],
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
         cwd=backend,
         env=env,
         check=True,

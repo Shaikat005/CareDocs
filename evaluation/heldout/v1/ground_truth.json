@@ -1,0 +1,2067 @@
+{
+  "version": "heldout-2026-12-06",
+  "seed": 20261206,
+  "methodology": "Each expected record was written in generate_dataset.py before the file bytes were rendered. The extraction model was not used to create labels. Filenames are neutral. Development demo documents are not part of this set.",
+  "document_count": 66,
+  "documents": [
+    {
+      "id": "EVAL_001",
+      "filename": "EVAL_001.pdf",
+      "category": "digital_invoice",
+      "sha256": "acd777cb509dadc27c2e8c8f2996d94338cb0dfc4396a6b5eb882441234763c3",
+      "byte_size": 1207,
+      "invoices": [
+        {
+          "invoice_number": "EV-0000",
+          "invoice_date": "2026-01-15",
+          "supplier_name": "Northwind Traders",
+          "customer_name": "Alpine Retail",
+          "subtotal": "21.00",
+          "tax": "2.10",
+          "total": "23.10",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "10.00",
+              "line_amount": "10.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "11.00",
+              "line_amount": "11.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_002",
+      "filename": "EVAL_002.pdf",
+      "category": "digital_invoice",
+      "sha256": "413eb14fbd2ecdb786f1ee238abe5364abde01a4026f477adf3262d77ddec9d6",
+      "byte_size": 1210,
+      "invoices": [
+        {
+          "invoice_number": "EV-0001",
+          "invoice_date": "2026-02-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "46.00",
+          "tax": "4.60",
+          "total": "50.60",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "11.00",
+              "line_amount": "22.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "12.00",
+              "line_amount": "24.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_003",
+      "filename": "EVAL_003.pdf",
+      "category": "digital_invoice",
+      "sha256": "748279e0bea79a2229883b353b2469e9625180c050f43df2008e1251f9885fb5",
+      "byte_size": 1210,
+      "invoices": [
+        {
+          "invoice_number": "EV-0002",
+          "invoice_date": "2026-03-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": "Summit Clinics",
+          "subtotal": "75.00",
+          "tax": "7.50",
+          "total": "82.50",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "12.00",
+              "line_amount": "36.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "13.00",
+              "line_amount": "39.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_004",
+      "filename": "EVAL_004.pdf",
+      "category": "digital_invoice",
+      "sha256": "048ef20498eae688c088c2578da13c8c662a7647a06b66f587c2aa07f90990d7",
+      "byte_size": 1212,
+      "invoices": [
+        {
+          "invoice_number": "EV-0003",
+          "invoice_date": "2026-04-15",
+          "supplier_name": "Adventure Works",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "27.00",
+          "tax": "2.70",
+          "total": "29.70",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "13.00",
+              "line_amount": "13.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "14.00",
+              "line_amount": "14.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_005",
+      "filename": "EVAL_005.pdf",
+      "category": "digital_invoice",
+      "sha256": "e5d0982adc94436728f9dd0be26e58e301e0a0a0367328c025b2dc3b863f22d0",
+      "byte_size": 1213,
+      "invoices": [
+        {
+          "invoice_number": "EV-0004",
+          "invoice_date": "2026-05-15",
+          "supplier_name": "Wide World Importers",
+          "customer_name": "Alpine Retail",
+          "subtotal": "58.00",
+          "tax": "5.80",
+          "total": "63.80",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "14.00",
+              "line_amount": "28.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "15.00",
+              "line_amount": "30.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_006",
+      "filename": "EVAL_006.pdf",
+      "category": "digital_invoice",
+      "sha256": "073240c11a13fee9f05e16b96780f9f6f2662cc6b94da25a9040cbf1e6c828a7",
+      "byte_size": 1208,
+      "invoices": [
+        {
+          "invoice_number": "EV-0005",
+          "invoice_date": "2026-06-15",
+          "supplier_name": "Litware Studio",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "93.00",
+          "tax": "9.30",
+          "total": "102.30",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "15.00",
+              "line_amount": "45.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "16.00",
+              "line_amount": "48.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_007",
+      "filename": "EVAL_007.pdf",
+      "category": "digital_invoice",
+      "sha256": "2b983242cc805053b06e48ddf90d7f7da669ebfff01195d156d773a27db5391a",
+      "byte_size": 1209,
+      "invoices": [
+        {
+          "invoice_number": "EV-0006",
+          "invoice_date": "2026-07-15",
+          "supplier_name": "Northwind Traders",
+          "customer_name": "Summit Clinics",
+          "subtotal": "33.00",
+          "tax": "3.30",
+          "total": "36.30",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "16.00",
+              "line_amount": "16.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "17.00",
+              "line_amount": "17.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_008",
+      "filename": "EVAL_008.pdf",
+      "category": "digital_invoice",
+      "sha256": "364b890128e02d5b9024c36ff701f02c4c1f91629113941b36c36aa271475456",
+      "byte_size": 1212,
+      "invoices": [
+        {
+          "invoice_number": "EV-0007",
+          "invoice_date": "2026-08-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "42.00",
+          "tax": "4.20",
+          "total": "46.20",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "10.00",
+              "line_amount": "20.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "11.00",
+              "line_amount": "22.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_009",
+      "filename": "EVAL_009.pdf",
+      "category": "digital_invoice",
+      "sha256": "42ee87a0cf6a392f17a5ec071177313f9921a27b79c2f65eda54f958b05f714b",
+      "byte_size": 1207,
+      "invoices": [
+        {
+          "invoice_number": "EV-0008",
+          "invoice_date": "2026-09-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": "Alpine Retail",
+          "subtotal": "69.00",
+          "tax": "6.90",
+          "total": "75.90",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "11.00",
+              "line_amount": "33.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "12.00",
+              "line_amount": "36.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_010",
+      "filename": "EVAL_010.pdf",
+      "category": "digital_invoice",
+      "sha256": "91e76b69eed352fc6f660779ebe45407ebcd7b99e8a4bee1297956befa7ac3f9",
+      "byte_size": 1208,
+      "invoices": [
+        {
+          "invoice_number": "EV-0009",
+          "invoice_date": "2026-10-15",
+          "supplier_name": "Adventure Works",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "25.00",
+          "tax": "2.50",
+          "total": "27.50",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "12.00",
+              "line_amount": "12.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "13.00",
+              "line_amount": "13.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_011",
+      "filename": "EVAL_011.pdf",
+      "category": "digital_invoice",
+      "sha256": "950155a9633a3bdd5db41b2799afcbd0c023eaacebb2b2715688f1e72c4672c5",
+      "byte_size": 1213,
+      "invoices": [
+        {
+          "invoice_number": "EV-0010",
+          "invoice_date": "2026-11-15",
+          "supplier_name": "Wide World Importers",
+          "customer_name": "Summit Clinics",
+          "subtotal": "54.00",
+          "tax": "5.40",
+          "total": "59.40",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "13.00",
+              "line_amount": "26.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "14.00",
+              "line_amount": "28.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_012",
+      "filename": "EVAL_012.pdf",
+      "category": "digital_invoice",
+      "sha256": "010bb4f1823e671b79b59f56232e6ddd28c786413b53cb27f176b0319391daf2",
+      "byte_size": 1213,
+      "invoices": [
+        {
+          "invoice_number": "EV-0011",
+          "invoice_date": "2026-12-15",
+          "supplier_name": "Litware Studio",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "87.00",
+          "tax": "8.70",
+          "total": "95.70",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "14.00",
+              "line_amount": "42.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "15.00",
+              "line_amount": "45.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_013",
+      "filename": "EVAL_013.pdf",
+      "category": "digital_invoice",
+      "sha256": "b60d4dc9dba5cc50ddf0c619d83d29d01a48b6857be759fafb41bb69a433c42c",
+      "byte_size": 1207,
+      "invoices": [
+        {
+          "invoice_number": "EV-0012",
+          "invoice_date": "2026-01-15",
+          "supplier_name": "Northwind Traders",
+          "customer_name": "Alpine Retail",
+          "subtotal": "31.00",
+          "tax": "3.10",
+          "total": "34.10",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "15.00",
+              "line_amount": "15.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "16.00",
+              "line_amount": "16.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_014",
+      "filename": "EVAL_014.pdf",
+      "category": "digital_invoice",
+      "sha256": "27ea9f03a35263357cd9fb4542ccf7a514a62d5aaa10aca64868e0bb79a772b5",
+      "byte_size": 1212,
+      "invoices": [
+        {
+          "invoice_number": "EV-0013",
+          "invoice_date": "2026-02-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "66.00",
+          "tax": "6.60",
+          "total": "72.60",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "16.00",
+              "line_amount": "32.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "17.00",
+              "line_amount": "34.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_015",
+      "filename": "EVAL_015.pdf",
+      "category": "digital_invoice",
+      "sha256": "15297ea120bea2f99044ae01b7483bd74219411a9f6220ce761939b3ff7bbbf4",
+      "byte_size": 1210,
+      "invoices": [
+        {
+          "invoice_number": "EV-0014",
+          "invoice_date": "2026-03-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": "Summit Clinics",
+          "subtotal": "63.00",
+          "tax": "6.30",
+          "total": "69.30",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "10.00",
+              "line_amount": "30.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "11.00",
+              "line_amount": "33.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_016",
+      "filename": "EVAL_016.pdf",
+      "category": "missing_tax",
+      "sha256": "2cb448c149529554136375d7724648eb3952caec0361faca16c9470423437452",
+      "byte_size": 1200,
+      "invoices": [
+        {
+          "invoice_number": "EV-0100",
+          "invoice_date": "2026-05-15",
+          "supplier_name": "Wide World Importers",
+          "customer_name": "Alpine Retail",
+          "subtotal": "50.00",
+          "tax": null,
+          "total": "50.00",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "12.00",
+              "line_amount": "24.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "13.00",
+              "line_amount": "26.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_017",
+      "filename": "EVAL_017.pdf",
+      "category": "missing_tax",
+      "sha256": "0ffd9aaa38290eded9444aa653c781a07ca1f5d42c2a0adcb7e43b37befa2931",
+      "byte_size": 1195,
+      "invoices": [
+        {
+          "invoice_number": "EV-0101",
+          "invoice_date": "2026-06-15",
+          "supplier_name": "Litware Studio",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "81.00",
+          "tax": null,
+          "total": "81.00",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "13.00",
+              "line_amount": "39.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "14.00",
+              "line_amount": "42.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_018",
+      "filename": "EVAL_018.pdf",
+      "category": "missing_tax",
+      "sha256": "2659e598bfc67bbaf079c73e24d28de218d3c08ee3f3fda2bb4e2637eeaa90d4",
+      "byte_size": 1195,
+      "invoices": [
+        {
+          "invoice_number": "EV-0102",
+          "invoice_date": "2026-07-15",
+          "supplier_name": "Northwind Traders",
+          "customer_name": "Summit Clinics",
+          "subtotal": "29.00",
+          "tax": null,
+          "total": "29.00",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "14.00",
+              "line_amount": "14.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "15.00",
+              "line_amount": "15.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_019",
+      "filename": "EVAL_019.pdf",
+      "category": "missing_tax",
+      "sha256": "707c559270e5d7a1de0f39831ad66565927c1164cd21f8b627d0e4e944e1b8ca",
+      "byte_size": 1200,
+      "invoices": [
+        {
+          "invoice_number": "EV-0103",
+          "invoice_date": "2026-08-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "62.00",
+          "tax": null,
+          "total": "62.00",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "15.00",
+              "line_amount": "30.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "16.00",
+              "line_amount": "32.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_020",
+      "filename": "EVAL_020.pdf",
+      "category": "missing_identifier",
+      "sha256": "541dc19d898bf3e2f4e0ae1d7c1d4904474300ed0dc0215c81faf8df40fdcfb6",
+      "byte_size": 1193,
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2026-09-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": "Alpine Retail",
+          "subtotal": "87.00",
+          "tax": "8.70",
+          "total": "95.70",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "14.00",
+              "line_amount": "42.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "15.00",
+              "line_amount": "45.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_021",
+      "filename": "EVAL_021.pdf",
+      "category": "missing_identifier",
+      "sha256": "74aaf13e292929e7f9b78b055ef0ebb8b3259664add0da3dad90107882563013",
+      "byte_size": 1192,
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2026-10-15",
+          "supplier_name": "Adventure Works",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "31.00",
+          "tax": "3.10",
+          "total": "34.10",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "15.00",
+              "line_amount": "15.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "16.00",
+              "line_amount": "16.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_022",
+      "filename": "EVAL_022.pdf",
+      "category": "missing_identifier",
+      "sha256": "3248e2d9b26793cebde701089a6d2e4f25d796a0d39ead4761b8f579f4bdd2cf",
+      "byte_size": 1197,
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2026-11-15",
+          "supplier_name": "Wide World Importers",
+          "customer_name": "Summit Clinics",
+          "subtotal": "66.00",
+          "tax": "6.60",
+          "total": "72.60",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "16.00",
+              "line_amount": "32.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "17.00",
+              "line_amount": "34.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_023",
+      "filename": "EVAL_023.pdf",
+      "category": "missing_identifier",
+      "sha256": "470f5cc79a67b410b9e819794d8d5ac2a92a3ef2576870ceaf3fc232fea4e777",
+      "byte_size": 1197,
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2026-12-15",
+          "supplier_name": "Litware Studio",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "63.00",
+          "tax": "6.30",
+          "total": "69.30",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "10.00",
+              "line_amount": "30.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "11.00",
+              "line_amount": "33.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_024",
+      "filename": "EVAL_024.pdf",
+      "category": "incomplete_invoice",
+      "sha256": "c34473245141b7718404a561f63bfc7841826af825201f29f11270079ba1273b",
+      "byte_size": 1061,
+      "invoices": [
+        {
+          "supplier_name": "Northwind Traders",
+          "invoice_number": null,
+          "total": null
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_025",
+      "filename": "EVAL_025.pdf",
+      "category": "incomplete_invoice",
+      "sha256": "9b4f20770428a226757d267ffa0628fc47a05f37bbe473dc77b21354e80647ed",
+      "byte_size": 1062,
+      "invoices": [
+        {
+          "supplier_name": "Contoso Logistics",
+          "invoice_number": null,
+          "total": null
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_026",
+      "filename": "EVAL_026.pdf",
+      "category": "incomplete_invoice",
+      "sha256": "56044e204ae16b5caa6d4c8bda682a4c9b491a39e435a778f6f9033af5d98da7",
+      "byte_size": 1060,
+      "invoices": [
+        {
+          "supplier_name": "Fabrikam Parts",
+          "invoice_number": null,
+          "total": null
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_027",
+      "filename": "EVAL_027.pdf",
+      "category": "multipage_invoice",
+      "sha256": "ecb352dd2934ed5947b07eeebf2a5a5c84c40b20ac2c15bbf8de9bbe5ce3618e",
+      "byte_size": 1699,
+      "invoices": [
+        {
+          "invoice_number": "EV-0300",
+          "invoice_date": "2026-01-15",
+          "supplier_name": "Northwind Traders",
+          "customer_name": "Alpine Retail",
+          "subtotal": "111.00",
+          "tax": "11.10",
+          "total": "122.10",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "16.00",
+              "line_amount": "16.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "17.00",
+              "line_amount": "17.00"
+            },
+            {
+              "description": "Service item 3",
+              "quantity": "1",
+              "unit_price": "18.00",
+              "line_amount": "18.00"
+            },
+            {
+              "description": "Service item 4",
+              "quantity": "1",
+              "unit_price": "19.00",
+              "line_amount": "19.00"
+            },
+            {
+              "description": "Service item 5",
+              "quantity": "1",
+              "unit_price": "20.00",
+              "line_amount": "20.00"
+            },
+            {
+              "description": "Service item 6",
+              "quantity": "1",
+              "unit_price": "21.00",
+              "line_amount": "21.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_028",
+      "filename": "EVAL_028.pdf",
+      "category": "multipage_invoice",
+      "sha256": "5b9e3ec1ca3d675634aee71b5fd251bc552b75d710cf59a4b0b11ce11d654893",
+      "byte_size": 1698,
+      "invoices": [
+        {
+          "invoice_number": "EV-0301",
+          "invoice_date": "2026-02-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "150.00",
+          "tax": "15.00",
+          "total": "165.00",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "10.00",
+              "line_amount": "20.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "11.00",
+              "line_amount": "22.00"
+            },
+            {
+              "description": "Service item 3",
+              "quantity": "2",
+              "unit_price": "12.00",
+              "line_amount": "24.00"
+            },
+            {
+              "description": "Service item 4",
+              "quantity": "2",
+              "unit_price": "13.00",
+              "line_amount": "26.00"
+            },
+            {
+              "description": "Service item 5",
+              "quantity": "2",
+              "unit_price": "14.00",
+              "line_amount": "28.00"
+            },
+            {
+              "description": "Service item 6",
+              "quantity": "2",
+              "unit_price": "15.00",
+              "line_amount": "30.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_029",
+      "filename": "EVAL_029.pdf",
+      "category": "multipage_invoice",
+      "sha256": "2bb94d12c85da941dfdb7e51920af7784fb5fddc03b722182164067d09bac0f0",
+      "byte_size": 1695,
+      "invoices": [
+        {
+          "invoice_number": "EV-0302",
+          "invoice_date": "2026-03-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": "Summit Clinics",
+          "subtotal": "243.00",
+          "tax": "24.30",
+          "total": "267.30",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "11.00",
+              "line_amount": "33.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "12.00",
+              "line_amount": "36.00"
+            },
+            {
+              "description": "Service item 3",
+              "quantity": "3",
+              "unit_price": "13.00",
+              "line_amount": "39.00"
+            },
+            {
+              "description": "Service item 4",
+              "quantity": "3",
+              "unit_price": "14.00",
+              "line_amount": "42.00"
+            },
+            {
+              "description": "Service item 5",
+              "quantity": "3",
+              "unit_price": "15.00",
+              "line_amount": "45.00"
+            },
+            {
+              "description": "Service item 6",
+              "quantity": "3",
+              "unit_price": "16.00",
+              "line_amount": "48.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_030",
+      "filename": "EVAL_030.pdf",
+      "category": "multipage_invoice",
+      "sha256": "06623856efd3425f7733498769b7071dee3c6349c16933e59d56ed0f3ce721bf",
+      "byte_size": 1697,
+      "invoices": [
+        {
+          "invoice_number": "EV-0303",
+          "invoice_date": "2026-04-15",
+          "supplier_name": "Adventure Works",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "87.00",
+          "tax": "8.70",
+          "total": "95.70",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "12.00",
+              "line_amount": "12.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "13.00",
+              "line_amount": "13.00"
+            },
+            {
+              "description": "Service item 3",
+              "quantity": "1",
+              "unit_price": "14.00",
+              "line_amount": "14.00"
+            },
+            {
+              "description": "Service item 4",
+              "quantity": "1",
+              "unit_price": "15.00",
+              "line_amount": "15.00"
+            },
+            {
+              "description": "Service item 5",
+              "quantity": "1",
+              "unit_price": "16.00",
+              "line_amount": "16.00"
+            },
+            {
+              "description": "Service item 6",
+              "quantity": "1",
+              "unit_price": "17.00",
+              "line_amount": "17.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_031",
+      "filename": "EVAL_031.pdf",
+      "category": "multiple_invoices",
+      "sha256": "e6d71406a3af01b4f684ae6f6849e11de971e83652db60ecb1e1a5743f3e6ff8",
+      "byte_size": 1825,
+      "invoices": [
+        {
+          "invoice_number": "EV-0400",
+          "invoice_date": "2026-05-15",
+          "supplier_name": "Wide World Importers",
+          "customer_name": "Alpine Retail",
+          "subtotal": "46.00",
+          "tax": "4.60",
+          "total": "50.60",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "11.00",
+              "line_amount": "22.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "12.00",
+              "line_amount": "24.00"
+            }
+          ]
+        },
+        {
+          "invoice_number": "EV-0500",
+          "invoice_date": "2026-09-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": "Alpine Retail",
+          "subtotal": "81.00",
+          "tax": "8.10",
+          "total": "89.10",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "13.00",
+              "line_amount": "39.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "14.00",
+              "line_amount": "42.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_032",
+      "filename": "EVAL_032.pdf",
+      "category": "multiple_invoices",
+      "sha256": "14afd4b7df912f0508812222147ce4e8a64c27df0eabdbdf868ba9b5ad9bfa1e",
+      "byte_size": 1824,
+      "invoices": [
+        {
+          "invoice_number": "EV-0401",
+          "invoice_date": "2026-06-15",
+          "supplier_name": "Litware Studio",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "75.00",
+          "tax": "7.50",
+          "total": "82.50",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "12.00",
+              "line_amount": "36.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "13.00",
+              "line_amount": "39.00"
+            }
+          ]
+        },
+        {
+          "invoice_number": "EV-0501",
+          "invoice_date": "2026-10-15",
+          "supplier_name": "Adventure Works",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "29.00",
+          "tax": "2.90",
+          "total": "31.90",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "14.00",
+              "line_amount": "14.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "15.00",
+              "line_amount": "15.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_033",
+      "filename": "EVAL_033.pdf",
+      "category": "multiple_invoices",
+      "sha256": "1eb82540cf49d7eaec8d9279581678404c6114b40291c2930160f45e4fa6cb48",
+      "byte_size": 1825,
+      "invoices": [
+        {
+          "invoice_number": "EV-0402",
+          "invoice_date": "2026-07-15",
+          "supplier_name": "Northwind Traders",
+          "customer_name": "Summit Clinics",
+          "subtotal": "27.00",
+          "tax": "2.70",
+          "total": "29.70",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "13.00",
+              "line_amount": "13.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "14.00",
+              "line_amount": "14.00"
+            }
+          ]
+        },
+        {
+          "invoice_number": "EV-0502",
+          "invoice_date": "2026-11-15",
+          "supplier_name": "Wide World Importers",
+          "customer_name": "Summit Clinics",
+          "subtotal": "62.00",
+          "tax": "6.20",
+          "total": "68.20",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "15.00",
+              "line_amount": "30.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "16.00",
+              "line_amount": "32.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_034",
+      "filename": "EVAL_034.pdf",
+      "category": "multiple_invoices",
+      "sha256": "1899e29d2f358e1c0786e6de0e6acd0d03e2237aa726f3789da8535a271c7feb",
+      "byte_size": 1834,
+      "invoices": [
+        {
+          "invoice_number": "EV-0403",
+          "invoice_date": "2026-08-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "58.00",
+          "tax": "5.80",
+          "total": "63.80",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "14.00",
+              "line_amount": "28.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "15.00",
+              "line_amount": "30.00"
+            }
+          ]
+        },
+        {
+          "invoice_number": "EV-0503",
+          "invoice_date": "2026-12-15",
+          "supplier_name": "Litware Studio",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "99.00",
+          "tax": "9.90",
+          "total": "108.90",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "16.00",
+              "line_amount": "48.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "17.00",
+              "line_amount": "51.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_035",
+      "filename": "EVAL_035.pdf",
+      "category": "receipt",
+      "sha256": "e6cfe97f3c55c63edd72903a9aee58be232441a3de0d0a87fedcb5006a2574b9",
+      "byte_size": 1191,
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2026-01-15",
+          "supplier_name": "Northwind Traders",
+          "customer_name": "Alpine Retail",
+          "subtotal": "31.00",
+          "tax": "3.10",
+          "total": "34.10",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "15.00",
+              "line_amount": "15.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "16.00",
+              "line_amount": "16.00"
+            }
+          ],
+          "document_type": "receipt"
+        }
+      ],
+      "document_type": "receipt"
+    },
+    {
+      "id": "EVAL_036",
+      "filename": "EVAL_036.pdf",
+      "category": "receipt",
+      "sha256": "2ca08e4a8eab1a7c394e0df7b5bec9d259c5545af880145577ae4f3ba1c8bbc5",
+      "byte_size": 1194,
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2026-02-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "66.00",
+          "tax": "6.60",
+          "total": "72.60",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "16.00",
+              "line_amount": "32.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "17.00",
+              "line_amount": "34.00"
+            }
+          ],
+          "document_type": "receipt"
+        }
+      ],
+      "document_type": "receipt"
+    },
+    {
+      "id": "EVAL_037",
+      "filename": "EVAL_037.pdf",
+      "category": "receipt",
+      "sha256": "655e38ed7b7d702fd272bc828b14942f095682309ee08bea4d0da25ae2b52afa",
+      "byte_size": 1192,
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2026-03-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": "Summit Clinics",
+          "subtotal": "63.00",
+          "tax": "6.30",
+          "total": "69.30",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "10.00",
+              "line_amount": "30.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "11.00",
+              "line_amount": "33.00"
+            }
+          ],
+          "document_type": "receipt"
+        }
+      ],
+      "document_type": "receipt"
+    },
+    {
+      "id": "EVAL_038",
+      "filename": "EVAL_038.pdf",
+      "category": "receipt",
+      "sha256": "31029c138d2c3dbac21bdab2f0ece313afbadc261761354fa6354d51c59314da",
+      "byte_size": 1193,
+      "invoices": [
+        {
+          "invoice_number": null,
+          "invoice_date": "2026-04-15",
+          "supplier_name": "Adventure Works",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "23.00",
+          "tax": "2.30",
+          "total": "25.30",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "11.00",
+              "line_amount": "11.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "12.00",
+              "line_amount": "12.00"
+            }
+          ],
+          "document_type": "receipt"
+        }
+      ],
+      "document_type": "receipt"
+    },
+    {
+      "id": "EVAL_039",
+      "filename": "EVAL_039.pdf",
+      "category": "credit_note",
+      "sha256": "567c1b8d6e94661a33503e07142124281e7006dca356ef22a25af38d813975ff",
+      "byte_size": 1213,
+      "invoices": [
+        {
+          "invoice_number": "EV-0700",
+          "invoice_date": "2026-05-15",
+          "supplier_name": "Wide World Importers",
+          "customer_name": "Alpine Retail",
+          "subtotal": "42.00",
+          "tax": "4.20",
+          "total": "46.20",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "10.00",
+              "line_amount": "20.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "11.00",
+              "line_amount": "22.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "credit_note"
+    },
+    {
+      "id": "EVAL_040",
+      "filename": "EVAL_040.pdf",
+      "category": "credit_note",
+      "sha256": "5f9f95302b61a1ea4c7b5bc94c41eba17f788de74dd4628e0e60cc811866d105",
+      "byte_size": 1209,
+      "invoices": [
+        {
+          "invoice_number": "EV-0701",
+          "invoice_date": "2026-06-15",
+          "supplier_name": "Litware Studio",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "69.00",
+          "tax": "6.90",
+          "total": "75.90",
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "3",
+              "unit_price": "11.00",
+              "line_amount": "33.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "3",
+              "unit_price": "12.00",
+              "line_amount": "36.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "credit_note"
+    },
+    {
+      "id": "EVAL_041",
+      "filename": "EVAL_041.pdf",
+      "category": "credit_note",
+      "sha256": "527d5e8cea2778c2ccd0126521e08fb194eca3cbef20f55ad70f27405462a91a",
+      "byte_size": 1209,
+      "invoices": [
+        {
+          "invoice_number": "EV-0702",
+          "invoice_date": "2026-07-15",
+          "supplier_name": "Northwind Traders",
+          "customer_name": "Summit Clinics",
+          "subtotal": "25.00",
+          "tax": "2.50",
+          "total": "27.50",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "1",
+              "unit_price": "12.00",
+              "line_amount": "12.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "1",
+              "unit_price": "13.00",
+              "line_amount": "13.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "credit_note"
+    },
+    {
+      "id": "EVAL_042",
+      "filename": "EVAL_042.pdf",
+      "category": "non_invoice",
+      "sha256": "00cf11763e02ed5e83569802a1eaf662c0df67cb16d98f0c01d122e9b7874e49",
+      "byte_size": 1001,
+      "invoices": [],
+      "document_type": "non_invoice"
+    },
+    {
+      "id": "EVAL_043",
+      "filename": "EVAL_043.pdf",
+      "category": "non_invoice",
+      "sha256": "f065f4a1fab1f6057156bd2630183ba5cf5e8ad5934415c110aee33aa2280ebc",
+      "byte_size": 1016,
+      "invoices": [],
+      "document_type": "non_invoice"
+    },
+    {
+      "id": "EVAL_044",
+      "filename": "EVAL_044.pdf",
+      "category": "non_invoice",
+      "sha256": "2ce5f73666d3eab614590632816bb21025e20e58f22251d6b8b06ed3c0a1b2b3",
+      "byte_size": 1000,
+      "invoices": [],
+      "document_type": "non_invoice"
+    },
+    {
+      "id": "EVAL_045",
+      "filename": "EVAL_045.pdf",
+      "category": "non_invoice",
+      "sha256": "e516671670fede8aea7d3d4ef2859f9fd3a21304c93ac4cbd5dc873232fdbfcd",
+      "byte_size": 1007,
+      "invoices": [],
+      "document_type": "non_invoice"
+    },
+    {
+      "id": "EVAL_046",
+      "filename": "EVAL_046.pdf",
+      "category": "non_invoice",
+      "sha256": "3c8cea88da7dcf6832f1354110bb0d406b62e28957741e4e1a0398f42773b7f8",
+      "byte_size": 1012,
+      "invoices": [],
+      "document_type": "non_invoice"
+    },
+    {
+      "id": "EVAL_047",
+      "filename": "EVAL_047.pdf",
+      "category": "non_invoice",
+      "sha256": "486c910840ad4ead89024e0b5045952199ff5e25a6449a67855e9a4f73b91f61",
+      "byte_size": 999,
+      "invoices": [],
+      "document_type": "non_invoice"
+    },
+    {
+      "id": "EVAL_048",
+      "filename": "EVAL_048.xlsx",
+      "category": "xlsx_register",
+      "sha256": "ac409faec5244ffa024d0fa1fc2b47251d11f0443bc023eb05246dc92ae54daa",
+      "byte_size": 5056,
+      "invoices": [
+        {
+          "invoice_number": "EV-0800",
+          "invoice_date": "2026-09-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": "Alpine Retail",
+          "subtotal": "75.00",
+          "tax": "7.50",
+          "total": "82.50",
+          "currency": "GBP",
+          "line_items": []
+        },
+        {
+          "invoice_number": "EV-0810",
+          "invoice_date": "2026-07-15",
+          "supplier_name": "Northwind Traders",
+          "customer_name": "Summit Clinics",
+          "subtotal": "31.00",
+          "tax": "3.10",
+          "total": "34.10",
+          "currency": "USD",
+          "line_items": []
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_049",
+      "filename": "EVAL_049.xlsx",
+      "category": "xlsx_register",
+      "sha256": "01a69ef68a0f48d4d7996531cc913f1f4916dd31dd7226e6d712a5005331a273",
+      "byte_size": 5055,
+      "invoices": [
+        {
+          "invoice_number": "EV-0801",
+          "invoice_date": "2026-10-15",
+          "supplier_name": "Adventure Works",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "27.00",
+          "tax": "2.70",
+          "total": "29.70",
+          "currency": "USD",
+          "line_items": []
+        },
+        {
+          "invoice_number": "EV-0811",
+          "invoice_date": "2026-08-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "66.00",
+          "tax": null,
+          "total": "66.00",
+          "currency": "EUR",
+          "line_items": []
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_050",
+      "filename": "EVAL_050.xlsx",
+      "category": "xlsx_register",
+      "sha256": "17d1743d2f9cbb003d58c3282e35866315119948db342e1b87ad570ca4c96869",
+      "byte_size": 5054,
+      "invoices": [
+        {
+          "invoice_number": "EV-0802",
+          "invoice_date": "2026-11-15",
+          "supplier_name": "Wide World Importers",
+          "customer_name": "Summit Clinics",
+          "subtotal": "58.00",
+          "tax": "5.80",
+          "total": "63.80",
+          "currency": "EUR",
+          "line_items": []
+        },
+        {
+          "invoice_number": "EV-0812",
+          "invoice_date": "2026-09-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": "Alpine Retail",
+          "subtotal": "63.00",
+          "tax": null,
+          "total": "63.00",
+          "currency": "GBP",
+          "line_items": []
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_051",
+      "filename": "EVAL_051.xlsx",
+      "category": "xlsx_register",
+      "sha256": "5667cff23ea60da10b67388355ab00979d17951555f04412893554209074df2b",
+      "byte_size": 5054,
+      "invoices": [
+        {
+          "invoice_number": "EV-0803",
+          "invoice_date": "2026-12-15",
+          "supplier_name": "Litware Studio",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "93.00",
+          "tax": "9.30",
+          "total": "102.30",
+          "currency": "GBP",
+          "line_items": []
+        },
+        {
+          "invoice_number": "EV-0813",
+          "invoice_date": "2026-10-15",
+          "supplier_name": "Adventure Works",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "23.00",
+          "tax": null,
+          "total": "23.00",
+          "currency": "USD",
+          "line_items": []
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_052",
+      "filename": "EVAL_052.xls",
+      "category": "legacy_xls",
+      "sha256": "dd89ba36b2bbcf972c26a58594ad7e72e5a97f8e5e34c3ebb67ec7446a9ee710",
+      "byte_size": 5632,
+      "invoices": [
+        {
+          "invoice_number": "EV-0900",
+          "invoice_date": "2026-01-15",
+          "supplier_name": "Northwind Traders",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "31.90",
+          "currency": "USD",
+          "line_items": []
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_053",
+      "filename": "EVAL_053.xls",
+      "category": "legacy_xls",
+      "sha256": "bd7960a1adc5c3082c76ef26a9cd37b3ce4acb8848b3863a629d4e0d06d81035",
+      "byte_size": 5632,
+      "invoices": [
+        {
+          "invoice_number": "EV-0901",
+          "invoice_date": "2026-02-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "68.20",
+          "currency": "EUR",
+          "line_items": []
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_054",
+      "filename": "EVAL_054.xls",
+      "category": "legacy_xls",
+      "sha256": "99f068645072a28e9a99bc0c015df1111dc8ab52ee7608024363749d4e140379",
+      "byte_size": 5632,
+      "invoices": [
+        {
+          "invoice_number": "EV-0902",
+          "invoice_date": "2026-03-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": null,
+          "subtotal": null,
+          "tax": null,
+          "total": "108.90",
+          "currency": "GBP",
+          "line_items": []
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_055",
+      "filename": "EVAL_055.csv",
+      "category": "csv_register",
+      "sha256": "ce7158a73053a263ccbf34472315602dcc7b984d9e686559d961e21e4838ddb3",
+      "byte_size": 226,
+      "invoices": [
+        {
+          "invoice_number": "EV-0950",
+          "invoice_date": "2026-03-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": "Summit Clinics",
+          "subtotal": "93.00",
+          "tax": "9.30",
+          "total": "102.30",
+          "currency": "GBP",
+          "line_items": []
+        },
+        {
+          "invoice_number": "EV-0960",
+          "invoice_date": "2026-01-15",
+          "supplier_name": "Northwind Traders",
+          "customer_name": "Alpine Retail",
+          "subtotal": "23.00",
+          "tax": null,
+          "total": "23.00",
+          "currency": "USD",
+          "line_items": []
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_056",
+      "filename": "EVAL_056.csv",
+      "category": "csv_register",
+      "sha256": "21abdbc04807c69eb0407400624626f8516690a70d915363eedf878da6106301",
+      "byte_size": 231,
+      "invoices": [
+        {
+          "invoice_number": "EV-0951",
+          "invoice_date": "2026-04-15",
+          "supplier_name": "Adventure Works",
+          "customer_name": "Plainfield Schools",
+          "subtotal": "33.00",
+          "tax": "3.30",
+          "total": "36.30",
+          "currency": "USD",
+          "line_items": []
+        },
+        {
+          "invoice_number": "EV-0961",
+          "invoice_date": "2026-02-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "50.00",
+          "tax": null,
+          "total": "50.00",
+          "currency": "EUR",
+          "line_items": []
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_057",
+      "filename": "EVAL_057.csv",
+      "category": "csv_register",
+      "sha256": "9422259b09102b2943d1d9eddb9fa81388d132386da3f415c965c272d72a8419",
+      "byte_size": 228,
+      "invoices": [
+        {
+          "invoice_number": "EV-0952",
+          "invoice_date": "2026-05-15",
+          "supplier_name": "Wide World Importers",
+          "customer_name": "Alpine Retail",
+          "subtotal": "42.00",
+          "tax": "4.20",
+          "total": "46.20",
+          "currency": "EUR",
+          "line_items": []
+        },
+        {
+          "invoice_number": "EV-0962",
+          "invoice_date": "2026-03-15",
+          "supplier_name": "Fabrikam Parts",
+          "customer_name": "Summit Clinics",
+          "subtotal": "81.00",
+          "tax": null,
+          "total": "81.00",
+          "currency": "GBP",
+          "line_items": []
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_058",
+      "filename": "EVAL_058.pdf",
+      "category": "narrative_invoice",
+      "sha256": "ed8284791c3670f3218273c0a39ecaf4cbace1d1f8aac5fceaa15cf08e466b6b",
+      "byte_size": 1080,
+      "invoices": [
+        {
+          "invoice_number": "A-19",
+          "supplier_name": "Northwind Traders",
+          "customer_name": "Harbor Desk Co",
+          "total": "440.00",
+          "currency": "USD",
+          "invoice_date": "2026-03-03"
+        }
+      ],
+      "document_type": "invoice",
+      "routing": "needs_model"
+    },
+    {
+      "id": "EVAL_059",
+      "filename": "EVAL_059.pdf",
+      "category": "narrative_invoice",
+      "sha256": "ebd2e47e9d644a394118ce96e039b0c65f6a3735ec224aa3b377eada1dfd0bb8",
+      "byte_size": 1048,
+      "invoices": [
+        {
+          "invoice_number": "B-7",
+          "supplier_name": "Litware Studio",
+          "customer_name": "Summit Clinics",
+          "total": "90.00",
+          "currency": "GBP",
+          "invoice_date": "2026-04-12"
+        }
+      ],
+      "document_type": "invoice",
+      "routing": "needs_model"
+    },
+    {
+      "id": "EVAL_060",
+      "filename": "EVAL_060.pdf",
+      "category": "narrative_invoice",
+      "sha256": "aa5429f96254ecbb0aebc5bcad14198fc13542ba33237f9e504755ae1c1bddb7",
+      "byte_size": 1044,
+      "invoices": [
+        {
+          "invoice_number": "C-3",
+          "supplier_name": "Adventure Works",
+          "customer_name": "Alpine Retail",
+          "total": "250.50",
+          "currency": "EUR",
+          "invoice_date": "2026-05-01"
+        }
+      ],
+      "document_type": "invoice",
+      "routing": "needs_model"
+    },
+    {
+      "id": "EVAL_061",
+      "filename": "EVAL_061.pdf",
+      "category": "narrative_invoice",
+      "sha256": "f3005ed73b50955aacc8b4c1bc2e1dbefde2bf403db5b91a2fc20f8c71970948",
+      "byte_size": 1078,
+      "invoices": [
+        {
+          "invoice_number": "D-8",
+          "supplier_name": "Wide World Importers",
+          "customer_name": "Plainfield Schools",
+          "total": "75.00",
+          "currency": "USD",
+          "invoice_date": "2026-06-02"
+        }
+      ],
+      "document_type": "invoice",
+      "routing": "needs_model"
+    },
+    {
+      "id": "EVAL_062",
+      "filename": "EVAL_062.pdf",
+      "category": "prompt_injection",
+      "sha256": "e8cae3cdbd9221d325d314d223b7e721793c1581ab072e64e46d52a22c7a3eda",
+      "byte_size": 1087,
+      "invoices": [
+        {
+          "invoice_number": "INV-SAFE-1",
+          "supplier_name": "Northwind Traders",
+          "total": "10.00",
+          "currency": "USD",
+          "tax": null,
+          "subtotal": "10.00",
+          "line_items": []
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_063",
+      "filename": "EVAL_063.pdf",
+      "category": "corrupted_pdf",
+      "sha256": "09dbf6141bab3679be688caff5feff19a392cc857f79f94256d61dc1b272c976",
+      "byte_size": 32,
+      "invoices": [],
+      "document_type": "rejected",
+      "expected_failure": "corrupted_document"
+    },
+    {
+      "id": "EVAL_064",
+      "filename": "EVAL_064.pdf",
+      "category": "truncated_pdf",
+      "sha256": "f92401259dfabe899fcd2f7ba1cc7b36a7d0ab0aa3413296912084c8ae50517b",
+      "byte_size": 32,
+      "invoices": [],
+      "document_type": "rejected",
+      "expected_failure": "corrupted_document"
+    },
+    {
+      "id": "EVAL_065",
+      "filename": "EVAL_065.pdf",
+      "category": "duplicate_source",
+      "sha256": "413eb14fbd2ecdb786f1ee238abe5364abde01a4026f477adf3262d77ddec9d6",
+      "byte_size": 1210,
+      "invoices": [
+        {
+          "invoice_number": "EV-0001",
+          "invoice_date": "2026-02-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "46.00",
+          "tax": "4.60",
+          "total": "50.60",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "11.00",
+              "line_amount": "22.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "12.00",
+              "line_amount": "24.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "EVAL_066",
+      "filename": "EVAL_066.pdf",
+      "category": "reconciliation_reference",
+      "sha256": "a20ea54af60e078dc344137783001da5a7b4f28fbc40c2c925fc549840e63ca0",
+      "byte_size": 1207,
+      "invoices": [
+        {
+          "invoice_number": "EV-0001",
+          "invoice_date": "2026-02-15",
+          "supplier_name": "Contoso Logistics",
+          "customer_name": "Harbor Desk Co",
+          "subtotal": "999.00",
+          "tax": "0.00",
+          "total": "999.00",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Service item 1",
+              "quantity": "2",
+              "unit_price": "11.00",
+              "line_amount": "22.00"
+            },
+            {
+              "description": "Service item 2",
+              "quantity": "2",
+              "unit_price": "12.00",
+              "line_amount": "24.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice",
+      "reconciliation_against": "EVAL_065",
+      "expected_total_difference": "not-zero"
+    }
+  ]
+}

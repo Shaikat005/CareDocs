@@ -1,0 +1,25 @@
+{
+  "dataset": "heldout-2026-12-06",
+  "documents_indexed": 64,
+  "queries": 54,
+  "modes": {
+    "keyword": {
+      "queries": 54,
+      "precision_at_5": 0.2962962962962963,
+      "recall_at_5": 0.9385542441097997,
+      "mrr": 0.9783950617283951
+    },
+    "semantic": {
+      "queries": 54,
+      "precision_at_5": 0.15555555555555556,
+      "recall_at_5": 0.284850540406096,
+      "mrr": 0.33947200185796406
+    },
+    "hybrid": {
+      "queries": 54,
+      "precision_at_5": 0.2962962962962963,
+      "recall_at_5": 0.9385542441097997,
+      "mrr": 0.9783950617283951
+    }
+  }
+}

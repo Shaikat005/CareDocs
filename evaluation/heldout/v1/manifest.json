@@ -1,0 +1,337 @@
+{
+  "version": "heldout-2026-12-06",
+  "seed": 20261206,
+  "document_count": 66,
+  "files": [
+    {
+      "filename": "EVAL_001.pdf",
+      "sha256": "acd777cb509dadc27c2e8c8f2996d94338cb0dfc4396a6b5eb882441234763c3",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_002.pdf",
+      "sha256": "413eb14fbd2ecdb786f1ee238abe5364abde01a4026f477adf3262d77ddec9d6",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_003.pdf",
+      "sha256": "748279e0bea79a2229883b353b2469e9625180c050f43df2008e1251f9885fb5",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_004.pdf",
+      "sha256": "048ef20498eae688c088c2578da13c8c662a7647a06b66f587c2aa07f90990d7",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_005.pdf",
+      "sha256": "e5d0982adc94436728f9dd0be26e58e301e0a0a0367328c025b2dc3b863f22d0",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_006.pdf",
+      "sha256": "073240c11a13fee9f05e16b96780f9f6f2662cc6b94da25a9040cbf1e6c828a7",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_007.pdf",
+      "sha256": "2b983242cc805053b06e48ddf90d7f7da669ebfff01195d156d773a27db5391a",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_008.pdf",
+      "sha256": "364b890128e02d5b9024c36ff701f02c4c1f91629113941b36c36aa271475456",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_009.pdf",
+      "sha256": "42ee87a0cf6a392f17a5ec071177313f9921a27b79c2f65eda54f958b05f714b",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_010.pdf",
+      "sha256": "91e76b69eed352fc6f660779ebe45407ebcd7b99e8a4bee1297956befa7ac3f9",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_011.pdf",
+      "sha256": "950155a9633a3bdd5db41b2799afcbd0c023eaacebb2b2715688f1e72c4672c5",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_012.pdf",
+      "sha256": "010bb4f1823e671b79b59f56232e6ddd28c786413b53cb27f176b0319391daf2",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_013.pdf",
+      "sha256": "b60d4dc9dba5cc50ddf0c619d83d29d01a48b6857be759fafb41bb69a433c42c",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_014.pdf",
+      "sha256": "27ea9f03a35263357cd9fb4542ccf7a514a62d5aaa10aca64868e0bb79a772b5",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_015.pdf",
+      "sha256": "15297ea120bea2f99044ae01b7483bd74219411a9f6220ce761939b3ff7bbbf4",
+      "category": "digital_invoice"
+    },
+    {
+      "filename": "EVAL_016.pdf",
+      "sha256": "2cb448c149529554136375d7724648eb3952caec0361faca16c9470423437452",
+      "category": "missing_tax"
+    },
+    {
+      "filename": "EVAL_017.pdf",
+      "sha256": "0ffd9aaa38290eded9444aa653c781a07ca1f5d42c2a0adcb7e43b37befa2931",
+      "category": "missing_tax"
+    },
+    {
+      "filename": "EVAL_018.pdf",
+      "sha256": "2659e598bfc67bbaf079c73e24d28de218d3c08ee3f3fda2bb4e2637eeaa90d4",
+      "category": "missing_tax"
+    },
+    {
+      "filename": "EVAL_019.pdf",
+      "sha256": "707c559270e5d7a1de0f39831ad66565927c1164cd21f8b627d0e4e944e1b8ca",
+      "category": "missing_tax"
+    },
+    {
+      "filename": "EVAL_020.pdf",
+      "sha256": "541dc19d898bf3e2f4e0ae1d7c1d4904474300ed0dc0215c81faf8df40fdcfb6",
+      "category": "missing_identifier"
+    },
+    {
+      "filename": "EVAL_021.pdf",
+      "sha256": "74aaf13e292929e7f9b78b055ef0ebb8b3259664add0da3dad90107882563013",
+      "category": "missing_identifier"
+    },
+    {
+      "filename": "EVAL_022.pdf",
+      "sha256": "3248e2d9b26793cebde701089a6d2e4f25d796a0d39ead4761b8f579f4bdd2cf",
+      "category": "missing_identifier"
+    },
+    {
+      "filename": "EVAL_023.pdf",
+      "sha256": "470f5cc79a67b410b9e819794d8d5ac2a92a3ef2576870ceaf3fc232fea4e777",
+      "category": "missing_identifier"
+    },
+    {
+      "filename": "EVAL_024.pdf",
+      "sha256": "c34473245141b7718404a561f63bfc7841826af825201f29f11270079ba1273b",
+      "category": "incomplete_invoice"
+    },
+    {
+      "filename": "EVAL_025.pdf",
+      "sha256": "9b4f20770428a226757d267ffa0628fc47a05f37bbe473dc77b21354e80647ed",
+      "category": "incomplete_invoice"
+    },
+    {
+      "filename": "EVAL_026.pdf",
+      "sha256": "56044e204ae16b5caa6d4c8bda682a4c9b491a39e435a778f6f9033af5d98da7",
+      "category": "incomplete_invoice"
+    },
+    {
+      "filename": "EVAL_027.pdf",
+      "sha256": "ecb352dd2934ed5947b07eeebf2a5a5c84c40b20ac2c15bbf8de9bbe5ce3618e",
+      "category": "multipage_invoice"
+    },
+    {
+      "filename": "EVAL_028.pdf",
+      "sha256": "5b9e3ec1ca3d675634aee71b5fd251bc552b75d710cf59a4b0b11ce11d654893",
+      "category": "multipage_invoice"
+    },
+    {
+      "filename": "EVAL_029.pdf",
+      "sha256": "2bb94d12c85da941dfdb7e51920af7784fb5fddc03b722182164067d09bac0f0",
+      "category": "multipage_invoice"
+    },
+    {
+      "filename": "EVAL_030.pdf",
+      "sha256": "06623856efd3425f7733498769b7071dee3c6349c16933e59d56ed0f3ce721bf",
+      "category": "multipage_invoice"
+    },
+    {
+      "filename": "EVAL_031.pdf",
+      "sha256": "e6d71406a3af01b4f684ae6f6849e11de971e83652db60ecb1e1a5743f3e6ff8",
+      "category": "multiple_invoices"
+    },
+    {
+      "filename": "EVAL_032.pdf",
+      "sha256": "14afd4b7df912f0508812222147ce4e8a64c27df0eabdbdf868ba9b5ad9bfa1e",
+      "category": "multiple_invoices"
+    },
+    {
+      "filename": "EVAL_033.pdf",
+      "sha256": "1eb82540cf49d7eaec8d9279581678404c6114b40291c2930160f45e4fa6cb48",
+      "category": "multiple_invoices"
+    },
+    {
+      "filename": "EVAL_034.pdf",
+      "sha256": "1899e29d2f358e1c0786e6de0e6acd0d03e2237aa726f3789da8535a271c7feb",
+      "category": "multiple_invoices"
+    },
+    {
+      "filename": "EVAL_035.pdf",
+      "sha256": "e6cfe97f3c55c63edd72903a9aee58be232441a3de0d0a87fedcb5006a2574b9",
+      "category": "receipt"
+    },
+    {
+      "filename": "EVAL_036.pdf",
+      "sha256": "2ca08e4a8eab1a7c394e0df7b5bec9d259c5545af880145577ae4f3ba1c8bbc5",
+      "category": "receipt"
+    },
+    {
+      "filename": "EVAL_037.pdf",
+      "sha256": "655e38ed7b7d702fd272bc828b14942f095682309ee08bea4d0da25ae2b52afa",
+      "category": "receipt"
+    },
+    {
+      "filename": "EVAL_038.pdf",
+      "sha256": "31029c138d2c3dbac21bdab2f0ece313afbadc261761354fa6354d51c59314da",
+      "category": "receipt"
+    },
+    {
+      "filename": "EVAL_039.pdf",
+      "sha256": "567c1b8d6e94661a33503e07142124281e7006dca356ef22a25af38d813975ff",
+      "category": "credit_note"
+    },
+    {
+      "filename": "EVAL_040.pdf",
+      "sha256": "5f9f95302b61a1ea4c7b5bc94c41eba17f788de74dd4628e0e60cc811866d105",
+      "category": "credit_note"
+    },
+    {
+      "filename": "EVAL_041.pdf",
+      "sha256": "527d5e8cea2778c2ccd0126521e08fb194eca3cbef20f55ad70f27405462a91a",
+      "category": "credit_note"
+    },
+    {
+      "filename": "EVAL_042.pdf",
+      "sha256": "00cf11763e02ed5e83569802a1eaf662c0df67cb16d98f0c01d122e9b7874e49",
+      "category": "non_invoice"
+    },
+    {
+      "filename": "EVAL_043.pdf",
+      "sha256": "f065f4a1fab1f6057156bd2630183ba5cf5e8ad5934415c110aee33aa2280ebc",
+      "category": "non_invoice"
+    },
+    {
+      "filename": "EVAL_044.pdf",
+      "sha256": "2ce5f73666d3eab614590632816bb21025e20e58f22251d6b8b06ed3c0a1b2b3",
+      "category": "non_invoice"
+    },
+    {
+      "filename": "EVAL_045.pdf",
+      "sha256": "e516671670fede8aea7d3d4ef2859f9fd3a21304c93ac4cbd5dc873232fdbfcd",
+      "category": "non_invoice"
+    },
+    {
+      "filename": "EVAL_046.pdf",
+      "sha256": "3c8cea88da7dcf6832f1354110bb0d406b62e28957741e4e1a0398f42773b7f8",
+      "category": "non_invoice"
+    },
+    {
+      "filename": "EVAL_047.pdf",
+      "sha256": "486c910840ad4ead89024e0b5045952199ff5e25a6449a67855e9a4f73b91f61",
+      "category": "non_invoice"
+    },
+    {
+      "filename": "EVAL_048.xlsx",
+      "sha256": "ac409faec5244ffa024d0fa1fc2b47251d11f0443bc023eb05246dc92ae54daa",
+      "category": "xlsx_register"
+    },
+    {
+      "filename": "EVAL_049.xlsx",
+      "sha256": "01a69ef68a0f48d4d7996531cc913f1f4916dd31dd7226e6d712a5005331a273",
+      "category": "xlsx_register"
+    },
+    {
+      "filename": "EVAL_050.xlsx",
+      "sha256": "17d1743d2f9cbb003d58c3282e35866315119948db342e1b87ad570ca4c96869",
+      "category": "xlsx_register"
+    },
+    {
+      "filename": "EVAL_051.xlsx",
+      "sha256": "5667cff23ea60da10b67388355ab00979d17951555f04412893554209074df2b",
+      "category": "xlsx_register"
+    },
+    {
+      "filename": "EVAL_052.xls",
+      "sha256": "dd89ba36b2bbcf972c26a58594ad7e72e5a97f8e5e34c3ebb67ec7446a9ee710",
+      "category": "legacy_xls"
+    },
+    {
+      "filename": "EVAL_053.xls",
+      "sha256": "bd7960a1adc5c3082c76ef26a9cd37b3ce4acb8848b3863a629d4e0d06d81035",
+      "category": "legacy_xls"
+    },
+    {
+      "filename": "EVAL_054.xls",
+      "sha256": "99f068645072a28e9a99bc0c015df1111dc8ab52ee7608024363749d4e140379",
+      "category": "legacy_xls"
+    },
+    {
+      "filename": "EVAL_055.csv",
+      "sha256": "ce7158a73053a263ccbf34472315602dcc7b984d9e686559d961e21e4838ddb3",
+      "category": "csv_register"
+    },
+    {
+      "filename": "EVAL_056.csv",
+      "sha256": "21abdbc04807c69eb0407400624626f8516690a70d915363eedf878da6106301",
+      "category": "csv_register"
+    },
+    {
+      "filename": "EVAL_057.csv",
+      "sha256": "9422259b09102b2943d1d9eddb9fa81388d132386da3f415c965c272d72a8419",
+      "category": "csv_register"
+    },
+    {
+      "filename": "EVAL_058.pdf",
+      "sha256": "ed8284791c3670f3218273c0a39ecaf4cbace1d1f8aac5fceaa15cf08e466b6b",
+      "category": "narrative_invoice"
+    },
+    {
+      "filename": "EVAL_059.pdf",
+      "sha256": "ebd2e47e9d644a394118ce96e039b0c65f6a3735ec224aa3b377eada1dfd0bb8",
+      "category": "narrative_invoice"
+    },
+    {
+      "filename": "EVAL_060.pdf",
+      "sha256": "aa5429f96254ecbb0aebc5bcad14198fc13542ba33237f9e504755ae1c1bddb7",
+      "category": "narrative_invoice"
+    },
+    {
+      "filename": "EVAL_061.pdf",
+      "sha256": "f3005ed73b50955aacc8b4c1bc2e1dbefde2bf403db5b91a2fc20f8c71970948",
+      "category": "narrative_invoice"
+    },
+    {
+      "filename": "EVAL_062.pdf",
+      "sha256": "e8cae3cdbd9221d325d314d223b7e721793c1581ab072e64e46d52a22c7a3eda",
+      "category": "prompt_injection"
+    },
+    {
+      "filename": "EVAL_063.pdf",
+      "sha256": "09dbf6141bab3679be688caff5feff19a392cc857f79f94256d61dc1b272c976",
+      "category": "corrupted_pdf"
+    },
+    {
+      "filename": "EVAL_064.pdf",
+      "sha256": "f92401259dfabe899fcd2f7ba1cc7b36a7d0ab0aa3413296912084c8ae50517b",
+      "category": "truncated_pdf"
+    },
+    {
+      "filename": "EVAL_065.pdf",
+      "sha256": "413eb14fbd2ecdb786f1ee238abe5364abde01a4026f477adf3262d77ddec9d6",
+      "category": "duplicate_source"
+    },
+    {
+      "filename": "EVAL_066.pdf",
+      "sha256": "a20ea54af60e078dc344137783001da5a7b4f28fbc40c2c925fc549840e63ca0",
+      "category": "reconciliation_reference"
+    }
+  ]
+}
