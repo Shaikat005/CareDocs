@@ -58,9 +58,12 @@ export function InvoiceReview({ documentId, onOpenPage }: InvoiceReviewProps) {
   }
   if (invoices.data.invoices.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        No invoice record has been stored for this document yet.
-      </p>
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-muted-foreground">
+          No financial invoice was stored for this document.
+        </p>
+        <FindingGroups findings={invoices.data.findings} />
+      </div>
     )
   }
 
@@ -140,8 +143,25 @@ function InvoiceCard({
     }
   }
 
+  if (invoice.document_type === "non_invoice") {
+    return (
+      <article className="rounded-xl border border-border bg-white p-4">
+        <h3 className="text-sm font-semibold text-navy">Not an invoice</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          This document was classified as a non-invoice. No invoice fields were
+          extracted, and invoice validation was not applied.
+        </p>
+        {invoice.warnings.map((warning) => (
+          <p key={warning} className="mt-2 text-xs text-muted-foreground">
+            {warning}
+          </p>
+        ))}
+      </article>
+    )
+  }
+
   return (
-    <article className="rounded-xl border border-border bg-white p-4">
+    <article className="min-w-0 rounded-xl border border-border bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h3 className="text-sm font-semibold text-navy">
           {invoice.document_type.replaceAll("_", " ")} {invoice.sequence}
@@ -218,22 +238,7 @@ function InvoiceCard({
           ))}
         </ul>
       ) : null}
-      {findings.length > 0 ? (
-        <ul className="mt-3 flex flex-col gap-1">
-          {findings.map((item) => (
-            <li
-              key={`${item.rule_id}-${item.field_name ?? "document"}`}
-              className={
-                item.severity === "error"
-                  ? "text-sm text-destructive"
-                  : "text-sm text-muted-foreground"
-              }
-            >
-              {item.rule_id}: {item.message}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <FindingGroups findings={findings} />
       {invoice.warnings.map((warning) => (
         <p key={warning} className="mt-2 text-xs text-muted-foreground">
           {warning}
@@ -297,5 +302,42 @@ function InvoiceCard({
         </Button>
       </div>
     </article>
+  )
+}
+
+function FindingGroups({ findings }: { findings: ValidationFinding[] }) {
+  const groups = new Map<string, ValidationFinding[]>()
+  for (const item of findings) {
+    const current = groups.get(item.rule_id) ?? []
+    current.push(item)
+    groups.set(item.rule_id, current)
+  }
+  if (groups.size === 0) {
+    return null
+  }
+  return (
+    <div className="mt-3 flex flex-col gap-3">
+      {[...groups.entries()].map(([ruleId, items]) => (
+        <section key={ruleId}>
+          <h4 className="text-xs font-semibold text-navy">
+            {ruleId} · {items.length} finding{items.length === 1 ? "" : "s"}
+          </h4>
+          <ul className="mt-1 flex flex-col gap-1">
+            {items.map((item, index) => (
+              <li
+                key={`${ruleId}-${item.field_name ?? "document"}-${index}`}
+                className={
+                  item.severity === "error"
+                    ? "text-sm text-destructive"
+                    : "text-sm text-muted-foreground"
+                }
+              >
+                {item.message}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   )
 }

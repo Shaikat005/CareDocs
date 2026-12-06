@@ -14,12 +14,13 @@ RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin caredocs \
     && mkdir -p /var/lib/caredocs/storage \
     && chown -R caredocs:caredocs /var/lib/caredocs
 
-COPY pyproject.toml uv.lock README.md ./
+COPY backend/pyproject.toml backend/uv.lock backend/README.md ./
 RUN uv sync --frozen --no-dev --no-editable --no-install-project
 
-COPY app ./app
-COPY migrations ./migrations
-COPY alembic.ini ./
+COPY backend/app ./app
+COPY backend/migrations ./migrations
+COPY backend/alembic.ini ./
+COPY prompts/invoice_extraction ./prompts/invoice_extraction
 RUN uv sync --frozen --no-dev --no-editable \
     && chmod -R a+rX /app
 

@@ -47,9 +47,16 @@ def parse_money(raw: str | None) -> tuple[Decimal | None, str | None, bool]:
         return None, None, False
     text = raw.strip()
     negative = False
-    if "(" in text and ")" in text:
+    accounting = re.match(r"\(([^)]+)\)\s*(.*)$", text)
+    if (
+        accounting
+        and re.search(r"\d", accounting.group(1))
+        and re.fullmatch(r"[A-Za-z]{3}", accounting.group(1).strip()) is None
+    ):
         negative = True
-        text = text.replace("(", "").replace(")", "")
+        text = f"{accounting.group(1)} {accounting.group(2)}".strip()
+    else:
+        text = re.sub(r"\(([A-Za-z]{3})\)", r"\1", text)
     codes = _CURRENCY.findall(text)
     currency = codes[0] if len(codes) == 1 else None
     ambiguous_currency = len(codes) > 1

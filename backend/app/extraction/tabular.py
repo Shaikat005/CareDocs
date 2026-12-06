@@ -6,6 +6,8 @@ sheet is left for review instead of being forced into one field.
 
 from __future__ import annotations
 
+import re
+
 from app.extraction.contracts import InvoiceDraft, LineItemDraft
 from app.extraction.normalization import parse_date, parse_money
 from app.models.records import DocumentSegment
@@ -55,7 +57,7 @@ def _map_header(header: list[object]) -> tuple[dict[str, int], bool]:
     found: dict[str, int] = {}
     conflict = False
     for index, cell in enumerate(header):
-        label = str(cell or "").strip().lower()
+        label = _normalize_header(str(cell or ""))
         if not label:
             continue
         for field_name, aliases in _ALIASES.items():
@@ -163,6 +165,33 @@ def _line(
         source_row=row_number,
         source_cell=_address(mapped.get("line_amount"), row_number),
     )
+
+
+def lines_from_tables(segments: list[DocumentSegment]) -> list[LineItemDraft]:
+    """Read line items from tables that already name description and amount columns."""
+    items: list[LineItemDraft] = []
+    for segment in segments:
+        for table in segment.tables or []:
+            rows = table.get("rows") if isinstance(table, dict) else getattr(table, "rows", None)
+            if not rows:
+                continue
+            mapped, conflict = _map_header(rows[0])
+            if conflict or "description" not in mapped or "line_amount" not in mapped:
+                continue
+            for offset, raw in enumerate(rows[1:], start=2):
+                if not isinstance(raw, list):
+                    continue
+                values = [None if cell is None else str(cell) for cell in raw]
+                line = _line(values, mapped, segment, offset)
+                if line is not None:
+                    items.append(line)
+    return items
+
+
+def _normalize_header(label: str) -> str:
+    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", label.strip())
+    spaced = spaced.replace("_", " ").replace("-", " ")
+    return re.sub(r"\s+", " ", spaced).strip().lower()
 
 
 def _cell(values: list[str | None], index: int | None) -> str | None:

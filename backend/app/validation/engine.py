@@ -139,11 +139,17 @@ def _lines(draft: InvoiceDraft) -> list[Finding]:
         if not reliable:
             continue
         if not close(expected, line.line_amount):
+            difference = line.line_amount - expected
+            label = line.description or "A line item"
             findings.append(
                 Finding(
                     "VAL-005",
                     "error",
-                    "The line amount does not match quantity, unit price, and discount.",
+                    (
+                        f"{label}: quantity {line.quantity} times unit price {line.unit_price} "
+                        f"is {expected}, but the line amount is {line.line_amount} "
+                        f"(difference {difference})."
+                    ),
                     "line_amount",
                 )
             )
@@ -206,11 +212,15 @@ def _total(draft: InvoiceDraft) -> list[Finding]:
             )
         ]
     if not close(expected, draft.total):
+        difference = draft.total - expected
         return [
             Finding(
                 "VAL-007",
                 "error",
-                "The total does not match the stated subtotal, tax, and adjustments.",
+                (
+                    f"The printed total {draft.total} does not match the stated components "
+                    f"{expected} (difference {difference})."
+                ),
                 "total",
             )
         ]

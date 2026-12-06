@@ -11,8 +11,9 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppError
 from app.db.session import get_db
+from app.models.invoices import Invoice
 from app.models.reconciliation import ReconciliationFinding, ReconciliationRun
-from app.models.records import User
+from app.models.records import Document, User
 from app.reconciliation.service import compare_documents
 from app.services.auth import get_current_user, require_csrf
 from app.services.documents import owned_document
@@ -27,12 +28,19 @@ class ReconciliationRequest(BaseModel):
 
 class FindingResponse(BaseModel):
     match_status: str
+    match_label: str
+    outcome_label: str
     field_name: str | None
     source_value: str | None
     reference_value: str | None
     difference: str | None
     outcome: str
     severity: str
+    source_invoice_number: str | None
+    reference_invoice_number: str | None
+    supplier_name: str | None
+    source_filename: str | None
+    reference_filename: str | None
     source_invoice_id: uuid.UUID | None
     reference_invoice_id: uuid.UUID | None
 
@@ -42,7 +50,28 @@ class ReconciliationResponse(BaseModel):
     status: str
     source_document_id: uuid.UUID
     reference_document_id: uuid.UUID
+    summary: dict[str, int]
     findings: list[FindingResponse]
+
+
+_MATCH_LABELS = {
+    "matched": "Matched",
+    "unmatched_source": "Unmatched source",
+    "unmatched_reference": "Unmatched reference",
+    "ambiguous": "Ambiguous",
+}
+_OUTCOME_LABELS = {
+    "not_comparable": "Not comparable",
+    "missing_source": "Missing on source",
+    "missing_reference": "Missing on reference",
+    "numeric_mismatch": "Amount differs",
+    "conflict": "Values differ",
+    "matched": "Matched",
+    "unmatched_source": "Unmatched source",
+    "unmatched_reference": "Unmatched reference",
+    "ambiguous": "Ambiguous",
+    "no_invoices": "No invoices",
+}
 
 
 @router.post("", response_model=ReconciliationResponse)
@@ -80,28 +109,71 @@ def get_reconciliation(
 
 
 def _response(session: Session, run: ReconciliationRun) -> ReconciliationResponse:
-    findings = session.scalars(
-        select(ReconciliationFinding)
-        .where(ReconciliationFinding.run_id == run.id)
-        .order_by(ReconciliationFinding.outcome)
+    findings = list(
+        session.scalars(
+            select(ReconciliationFinding)
+            .where(ReconciliationFinding.run_id == run.id)
+            .order_by(ReconciliationFinding.outcome)
+        )
     )
-    return ReconciliationResponse(
-        id=run.id,
-        status=run.status,
-        source_document_id=run.source_document_id,
-        reference_document_id=run.reference_document_id,
-        findings=[
+    invoice_ids = {
+        invoice_id
+        for item in findings
+        for invoice_id in (item.source_invoice_id, item.reference_invoice_id)
+        if invoice_id is not None
+    }
+    invoices = {
+        invoice.id: invoice
+        for invoice in session.scalars(select(Invoice).where(Invoice.id.in_(invoice_ids)))
+    } if invoice_ids else {}
+    source = session.get(Document, run.source_document_id)
+    reference = session.get(Document, run.reference_document_id)
+    summary: dict[str, int] = {}
+    seen: set[tuple[str, uuid.UUID | None, uuid.UUID | None]] = set()
+    payload: list[FindingResponse] = []
+    for item in findings:
+        key = (item.match_status, item.source_invoice_id, item.reference_invoice_id)
+        if key not in seen:
+            seen.add(key)
+            summary[item.match_status] = summary.get(item.match_status, 0) + 1
+        source_invoice = invoices.get(item.source_invoice_id) if item.source_invoice_id else None
+        reference_invoice = (
+            invoices.get(item.reference_invoice_id) if item.reference_invoice_id else None
+        )
+        supplier = None
+        if source_invoice is not None and source_invoice.supplier_name:
+            supplier = source_invoice.supplier_name
+        elif reference_invoice is not None:
+            supplier = reference_invoice.supplier_name
+        payload.append(
             FindingResponse(
                 match_status=item.match_status,
+                match_label=_MATCH_LABELS.get(item.match_status, item.match_status),
+                outcome_label=_OUTCOME_LABELS.get(item.outcome, item.outcome.replace("_", " ")),
                 field_name=item.field_name,
                 source_value=item.source_value,
                 reference_value=item.reference_value,
                 difference=item.difference,
                 outcome=item.outcome,
                 severity=item.severity,
+                source_invoice_number=(
+                    None if source_invoice is None else source_invoice.invoice_number
+                ),
+                reference_invoice_number=(
+                    None if reference_invoice is None else reference_invoice.invoice_number
+                ),
+                supplier_name=supplier,
+                source_filename=None if source is None else source.original_filename,
+                reference_filename=None if reference is None else reference.original_filename,
                 source_invoice_id=item.source_invoice_id,
                 reference_invoice_id=item.reference_invoice_id,
             )
-            for item in findings
-        ],
+        )
+    return ReconciliationResponse(
+        id=run.id,
+        status=run.status,
+        source_document_id=run.source_document_id,
+        reference_document_id=run.reference_document_id,
+        summary=summary,
+        findings=payload,
     )

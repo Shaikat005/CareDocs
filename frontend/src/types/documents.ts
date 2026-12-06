@@ -70,6 +70,8 @@ export type Segment = {
 
 export type JobHistory = {
   id: string
+  job_type: string
+  stage: string
   status: string
   progress: number
   attempt_count: number

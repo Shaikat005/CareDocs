@@ -13,6 +13,7 @@ type AuthState = {
   user: SessionUser | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
+  register: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
 }
 
@@ -38,6 +39,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             email,
             password,
           }
+        )
+        setCsrfToken(response.data.csrf_token)
+        queryClient.setQueryData(["auth", "me"], response.data.user)
+      },
+      async register(email: string, password: string) {
+        const response = await sendJson<SessionPayload>(
+          "/api/v1/auth/register",
+          "POST",
+          { email, password },
+          [201]
         )
         setCsrfToken(response.data.csrf_token)
         queryClient.setQueryData(["auth", "me"], response.data.user)

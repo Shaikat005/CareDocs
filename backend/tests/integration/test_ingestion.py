@@ -46,6 +46,25 @@ def _login(client: TestClient, email: str, password: str = "correct-horse") -> s
 
 
 @pytest.mark.integration
+def test_register_creates_a_session(api_client: TestClient) -> None:
+    email = f"register-{uuid.uuid4()}@example.com"
+    created = api_client.post(
+        "/api/v1/auth/register",
+        json={"email": email, "password": "correct-horse"},
+    )
+    assert created.status_code == 201
+    assert created.json()["user"]["email"] == email
+    me = api_client.get("/api/v1/auth/me")
+    assert me.status_code == 200
+    assert me.json()["user"]["email"] == email
+    duplicate = api_client.post(
+        "/api/v1/auth/register",
+        json={"email": email.upper(), "password": "correct-horse"},
+    )
+    assert duplicate.status_code == 409
+
+
+@pytest.mark.integration
 def test_documents_require_an_owner(api_client: TestClient) -> None:
     denied = api_client.get("/api/v1/documents")
     assert denied.status_code == 401

@@ -31,28 +31,30 @@ def verify_draft(draft: InvoiceDraft, segments: list[DocumentSegment]) -> Invoic
         if raw is None or str(raw).strip() == "":
             evidence.append(FieldEvidence(field_name=name, state="MISSING"))
             continue
-        evidence.append(_match(name, str(raw), chosen, corpus))
+        evidence.extend(_match(name, str(raw), chosen, corpus))
     draft.evidence = evidence
     return draft
 
 
-def _match(name: str, raw: str, segments: list[DocumentSegment], corpus: str) -> FieldEvidence:
+def _match(
+    name: str, raw: str, segments: list[DocumentSegment], corpus: str
+) -> list[FieldEvidence]:
     needle = raw.strip()
     hits = [segment for segment in segments if needle.lower() in (segment.text or "").lower()]
-    if len(hits) == 1:
-        return _located(name, "SUPPORTED", needle, hits[0])
-    if len(hits) > 1:
-        return _located(name, "AMBIGUOUS", needle, hits[0])
+    if hits:
+        return [_located(name, "SUPPORTED", needle, segment) for segment in hits]
     if needle.lower() in corpus.lower():
-        return FieldEvidence(field_name=name, state="SUPPORTED", source_text=needle[:240])
+        return [FieldEvidence(field_name=name, state="SUPPORTED", source_text=needle[:240])]
     folded = _digits(needle)
     if folded and folded in _digits(corpus) and len(folded) >= 3:
-        return FieldEvidence(
-            field_name=name,
-            state="AMBIGUOUS",
-            source_text=needle[:240],
-        )
-    return FieldEvidence(field_name=name, state="MISSING", source_text=needle[:240])
+        return [
+            FieldEvidence(
+                field_name=name,
+                state="AMBIGUOUS",
+                source_text=needle[:240],
+            )
+        ]
+    return [FieldEvidence(field_name=name, state="MISSING", source_text=needle[:240])]
 
 
 def _located(name: str, state: EvidenceState, raw: str, segment: DocumentSegment) -> FieldEvidence:

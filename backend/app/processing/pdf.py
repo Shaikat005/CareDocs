@@ -6,6 +6,7 @@ time, so a long PDF is not assembled into one in-memory document.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import NoReturn, cast
@@ -36,9 +37,17 @@ from app.processing.preprocessing import prepare_for_ocr
 from app.processing.routing import route_pdf_page
 
 _WORD_LIMIT = 400
+_LINE_HEADER = re.compile(r"(?i)^description\s+qty\s+unit\s+price\s+amount\s*$")
+_LINE_STOP = re.compile(r"(?i)^(subtotal|tax|total|continued)\b")
+_NUMBER_TOKEN = re.compile(r"^-?\d+(?:\.\d+)?$")
+_RECOVERED_TABLE = (
+    "The detected table did not include every text row, "
+    "so columns were recovered from the page text."
+)
 
 
 def iter_pdf_segments(path: Path, limits: ProcessingLimits) -> Iterator[ContentSegment]:
+    _reject_incomplete(path)
     try:
         pdf = pdfplumber.open(path)
     except (PDFEncryptionError, PDFException) as exc:
@@ -151,6 +160,8 @@ def _native_segment(
             )
     elif words:
         warnings = [*warnings, "Word coordinates were omitted because this page has many words."]
+    tables, recovery_warnings = _choose_tables(text, tables)
+    warnings = [*warnings, *recovery_warnings]
     extracted_tables = [
         _table(number, index, rows) for index, rows in enumerate(tables, start=1) if rows
     ]
@@ -332,6 +343,48 @@ def _number(value: object) -> float:
         return 0.0
 
 
+def _choose_tables(
+    text: str, tables: list[list[list[str | None]]]
+) -> tuple[list[list[list[str | None]]], list[str]]:
+    recovered = _recover_line_rows(text)
+    detected_rows = sum(max(0, len(table) - 1) for table in tables)
+    detected_columns = max((len(row) for table in tables for row in table[:1] if row), default=0)
+    if recovered and (len(recovered) - 1 > detected_rows or detected_columns < 2):
+        return [recovered], [_RECOVERED_TABLE]
+    return tables, []
+
+
+def _recover_line_rows(text: str) -> list[list[str | None]] | None:
+    """Split a line into description, quantity, price, and amount."""
+    lines = [line.strip() for line in text.splitlines()]
+    start = next((index for index, line in enumerate(lines) if _LINE_HEADER.match(line)), None)
+    if start is None:
+        return None
+    rows: list[list[str | None]] = [["Description", "Qty", "Unit price", "Amount"]]
+    for line in lines[start + 1 :]:
+        if not line:
+            continue
+        if _LINE_STOP.match(line):
+            break
+        parts = line.split()
+        if len(parts) < 4:
+            continue
+        amount, price, quantity = parts[-1], parts[-2], parts[-3]
+        if not (
+            _NUMBER_TOKEN.match(amount)
+            and _NUMBER_TOKEN.match(price)
+            and _NUMBER_TOKEN.match(quantity)
+        ):
+            continue
+        description = " ".join(parts[:-3]).strip()
+        if not description:
+            continue
+        rows.append([description, quantity, price, amount])
+    if len(rows) < 2:
+        return None
+    return rows
+
+
 def _table(page_number: int, index: int, rows: list[list[str | None]]) -> ExtractedTable:
     normalized: list[list[str | None]] = []
     for row in rows:
@@ -358,6 +411,20 @@ def _is_encrypted(exc: Exception) -> bool:
     names.extend(type(arg).__name__ for arg in exc.args)
     text = f"{' '.join(names)} {exc}".lower()
     return "encrypt" in text or "password" in text
+
+
+def _reject_incomplete(path: Path) -> None:
+    size = path.stat().st_size
+    with path.open("rb") as handle:
+        header = handle.read(8)
+        if not header.startswith(b"%PDF-"):
+            return
+        handle.seek(max(0, size - 2048))
+        tail = handle.read(2048)
+    if b"%%EOF" not in tail:
+        raise CorruptedDocument(
+            "This PDF is incomplete. The file stops before the end of the document."
+        )
 
 
 def _raise_open_error(exc: Exception) -> NoReturn:

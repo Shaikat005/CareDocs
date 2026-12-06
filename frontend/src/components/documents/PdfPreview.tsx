@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url"
 
 import { Button } from "@/components/ui/button.tsx"
 
@@ -34,10 +35,7 @@ export function PdfPreview({ file, requestedPage }: PdfPreviewProps) {
 
     async function render() {
       const pdfjs = await import("pdfjs-dist")
-      pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-        "pdfjs-dist/build/pdf.worker.min.mjs",
-        import.meta.url
-      ).toString()
+      pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl
       const data = new Uint8Array(await file.arrayBuffer())
       const task = pdfjs.getDocument({ data })
       const pdf = await task.promise

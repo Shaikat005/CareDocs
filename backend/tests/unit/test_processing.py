@@ -12,6 +12,7 @@ from PIL import Image
 from app.processing.csv_processor import iter_csv_segments
 from app.processing.detector import FileKind, detect_file
 from app.processing.exceptions import (
+    CorruptedDocument,
     EmptyDocument,
     EncryptedDocument,
     SignatureMismatch,
@@ -131,6 +132,10 @@ def test_xlsx_reads_every_sheet_and_preserves_leading_zeros(tmp_path: Path) -> N
     assert [segment.sheet_name for segment in segments] == ["Invoices", "Notes"]
     assert segments[0].tables[0].rows[1][0] == "00123"
     assert any("Formula" in warning for warning in segments[0].warnings)
+    stored = tmp_path / "stored-without-suffix"
+    stored.write_bytes(path.read_bytes())
+    stored_segments = list(iter_xlsx_segments(stored, limits()))
+    assert [segment.sheet_name for segment in stored_segments] == ["Invoices", "Notes"]
 
 
 def test_xls_reads_a_real_workbook(tmp_path: Path) -> None:
@@ -199,6 +204,13 @@ def test_tiff_keeps_every_frame_and_ocr_reads_known_text(tmp_path: Path) -> None
     segments = list(iter_image_segments(path, limits()))
     assert [segment.frame_number for segment in segments] == [1, 2]
     assert "INV" in segments[0].text.upper() or "1001" in segments[0].text
+
+
+def test_truncated_pdf_is_rejected(tmp_path: Path) -> None:
+    path = tmp_path / "truncated.pdf"
+    path.write_bytes(b"%PDF-1.7\nThis is intentionally truncated synthetic test data.\n")
+    with pytest.raises(CorruptedDocument, match="incomplete"):
+        list(iter_pdf_segments(path, limits()))
 
 
 def test_encrypted_pdf_is_rejected(tmp_path: Path) -> None:

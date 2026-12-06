@@ -37,7 +37,7 @@ from app.models.invoices import (
     ValidationFinding,
     ValidationRun,
 )
-from app.models.reconciliation import ExtractionDeferral
+from app.models.reconciliation import ExtractionDeferral, ReconciliationRun
 from app.models.records import Document, DocumentSegment
 from app.repositories.jobs import JobRepository
 from app.services.dispatch import EXTRACT_TASK, add_outbox
@@ -180,6 +180,7 @@ def _extract(session: Session, document: Document) -> None:
         return
     for invoice in current:
         invoice.superseded_at = datetime.now(UTC)
+    _mark_reconciliation_stale(session, document.id)
     run = _save_run(
         session,
         document,
@@ -190,30 +191,47 @@ def _extract(session: Session, document: Document) -> None:
         input_tokens=provider.input_tokens,
         output_tokens=provider.output_tokens,
     )
+    persistable = [draft for draft in drafts if _persistable(draft)]
     saved = [
         _save_invoice(session, document, run, index, draft)
-        for index, draft in enumerate(drafts, start=1)
+        for index, draft in enumerate(persistable, start=1)
     ]
-    findings: list[tuple[Invoice, Finding]] = []
+    findings: list[tuple[Invoice | None, Finding]] = []
+    if drafts and not saved:
+        findings.append(
+            (
+                None,
+                Finding(
+                    "VAL-010",
+                    "warning",
+                    "Extraction did not identify an invoice, so no financial record was stored.",
+                    None,
+                ),
+            )
+        )
     for invoice, draft in saved:
+        if draft.document_type == "non_invoice":
+            continue
         duplicate = _duplicate(session, document, invoice)
         findings.extend((invoice, item) for item in validate_invoice(draft, duplicate=duplicate))
     validation = ValidationRun(document_id=document.id)
     session.add(validation)
     session.flush()
-    for invoice, item in findings:
+    for saved_invoice, item in findings:
         session.add(
             ValidationFinding(
                 validation_run_id=validation.id,
-                invoice_id=invoice.id,
+                invoice_id=None if saved_invoice is None else saved_invoice.id,
                 rule_id=item.rule_id,
                 severity=item.severity,
                 message=item.message,
                 field_name=item.field_name,
             )
         )
+    document.error_code = None
+    document.error_detail = None
     _move(document, DocumentStatus.VALIDATING)
-    if any(item.severity == "error" for _, item in findings):
+    if any(item.severity == "error" for _, item in findings) or (drafts and not saved):
         _move(document, DocumentStatus.NEEDS_REVIEW)
     else:
         _move(document, DocumentStatus.VALIDATED)
@@ -255,6 +273,13 @@ def _maybe_model(
         spreadsheet
         and draft.invoice_number
         and draft.total is not None
+        and not draft.warnings
+    ):
+        return draft
+    if (
+        draft.invoice_number
+        and draft.total is not None
+        and draft.line_items
         and not draft.warnings
     ):
         return draft
@@ -402,6 +427,31 @@ def _save_run(
     return run
 
 
+def _persistable(draft: InvoiceDraft) -> bool:
+    if draft.document_type == "non_invoice":
+        return True
+    return any(
+        (
+            draft.invoice_number,
+            draft.supplier_name,
+            draft.customer_name,
+            draft.line_items,
+        )
+    ) or any(value is not None for value in (draft.subtotal, draft.tax, draft.total))
+
+
+def _mark_reconciliation_stale(session: Session, document_id: uuid.UUID) -> None:
+    runs = session.scalars(
+        select(ReconciliationRun).where(
+            ReconciliationRun.status == "SUCCEEDED",
+            (ReconciliationRun.source_document_id == document_id)
+            | (ReconciliationRun.reference_document_id == document_id),
+        )
+    )
+    for run in runs:
+        run.status = "STALE"
+
+
 def _save_invoice(
     session: Session, document: Document, run: ExtractionRun, sequence: int, draft: InvoiceDraft
 ) -> tuple[Invoice, InvoiceDraft]:
@@ -506,6 +556,7 @@ def _duplicate(session: Session, document: Document, invoice: Invoice) -> bool:
             Invoice.invoice_number == invoice.invoice_number,
             Invoice.total == invoice.total,
             Invoice.superseded_at.is_(None),
+            Invoice.document_type != "non_invoice",
             Invoice.id != invoice.id,
         )
     )

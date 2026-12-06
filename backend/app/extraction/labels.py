@@ -10,15 +10,24 @@ import re
 from app.extraction.contracts import DocumentKind, InvoiceDraft
 from app.extraction.normalization import parse_date, parse_money
 from app.extraction.segmentation import InvoiceSpan
+from app.extraction.tabular import lines_from_tables
 
 _LABELS: tuple[tuple[str, str], ...] = (
-    ("invoice_number", r"(?i)\b(?:invoice|inv)\.?\s*(?:no|number|#)\s*[:#-]?\s*(\S+)"),
+    ("invoice_number", r"(?i)\b(?:invoice|inv)\.?\s*(?:no|number|#)\.?\s*[:#-]?\s*(\S+)"),
     ("invoice_date", r"(?i)\b(?:invoice date|date)\s*[:#-]?\s*([0-9][0-9./-]{6,})"),
-    ("supplier_name", r"(?i)\b(?:supplier|vendor)\s*[:#-]?\s*(.+)"),
-    ("customer_name", r"(?i)\b(?:customer|bill to|client)\s*[:#-]?\s*(.+)"),
-    ("subtotal", r"(?i)\bsub\s*total\s*[:#-]?\s*([^\n]+)"),
+    (
+        "supplier_name",
+        r"(?i)\b(?:supplier|vendor)\s*[:#-]?\s*"
+        r"(.+?)(?=\s+(?:invoice|currency|customer|bill\s+to|sub\s*total|tax|total|date)\b|$)",
+    ),
+    (
+        "customer_name",
+        r"(?i)\b(?:customer|bill to|client)\s*[:#-]?\s*"
+        r"(.+?)(?=\s+(?:invoice|currency|supplier|vendor|sub\s*total|tax|total|date)\b|$)",
+    ),
+    ("subtotal", r"(?i)\bsub\s*total\b\s*[:#-]?\s*([^\n]+)"),
     ("tax", r"(?i)\b(?:tax|vat|gst)\s*[:#-]?\s*([^\n]+)"),
-    ("total", r"(?i)\b(?:amount due|grand total|total)\s*[:#-]?\s*([^\n]+)"),
+    ("total", r"(?i)\b(?:amount due|grand total|total)\b\s*[:#-]?\s*([^\n]+)"),
     ("currency", r"(?i)\bcurrency\s*[:#-]?\s*([A-Za-z]{3})"),
 )
 
@@ -64,7 +73,7 @@ def extract_labeled(span: InvoiceSpan) -> InvoiceDraft:
         subtotal_raw=values["subtotal"],
         tax_raw=values["tax"],
         total_raw=values["total"],
-        line_items=None,
+        line_items=lines_from_tables(span.segments) or None,
         warnings=warnings,
         method="deterministic",
         segment_keys=[segment.segment_key for segment in span.segments],

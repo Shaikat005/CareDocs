@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from app.models.records import DocumentSegment
 
 _NUMBER = re.compile(
-    r"(?i)\b(?:invoice|inv)\.?\s*(?:no|number|#)?\s*[:#-]?\s*([A-Za-z0-9][A-Za-z0-9\-_/]{1,})"
+    r"(?i)\b(?:invoice|inv)\.?\s*(?:number|no|#)\.?\s*[:#-]?\s*([A-Za-z0-9][A-Za-z0-9\-_/]*)"
 )
 
 
@@ -24,11 +24,20 @@ class InvoiceSpan:
 
 
 def invoice_numbers(text: str) -> list[str]:
+    """Return distinct invoice identifiers in first-seen order.
+
+    The same identifier is returned once. Comparison ignores case, and the
+    original characters, including leading zeros, are preserved.
+    """
     found: list[str] = []
+    seen: set[str] = set()
     for match in _NUMBER.finditer(text):
         value = match.group(1).strip(" .")
-        if value and value not in found:
-            found.append(value)
+        key = value.casefold()
+        if not value or key in seen:
+            continue
+        seen.add(key)
+        found.append(value)
     return found
 
 
@@ -46,7 +55,7 @@ def group_segments(segments: list[DocumentSegment]) -> list[InvoiceSpan]:
             continue
         if len(numbers) == 1:
             number = numbers[0]
-            if current is not None and current.invoice_number == number:
+            if current is not None and _same_invoice(current.invoice_number, number):
                 if loose:
                     current.segments.extend(loose)
                     loose = []
@@ -66,3 +75,7 @@ def group_segments(segments: list[DocumentSegment]) -> list[InvoiceSpan]:
     if loose:
         spans.append(InvoiceSpan(invoice_number=None, segments=loose))
     return spans
+
+
+def _same_invoice(current: str | None, number: str) -> bool:
+    return current is not None and current.casefold() == number.casefold()

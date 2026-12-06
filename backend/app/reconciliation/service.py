@@ -51,6 +51,9 @@ def _store(session: Session, run_id: uuid.UUID, match: RecordMatch) -> None:
                 source_invoice_id=_uuid(match.source.invoice_id if match.source else None),
                 reference_invoice_id=_uuid(match.reference.invoice_id if match.reference else None),
                 match_status=match.status,
+                field_name="invoice",
+                source_value=_identity(match.source),
+                reference_value=_identity(match.reference),
                 outcome=match.status,
                 severity="info" if match.status == "matched" else "warning",
             )
@@ -78,7 +81,7 @@ def _records(session: Session, document: Document) -> list[InvoiceRecord]:
         select(Invoice).where(
             Invoice.document_id == document.id,
             Invoice.superseded_at.is_(None),
-            Invoice.document_type != "non_invoice",
+            Invoice.document_type.in_(("invoice", "receipt", "credit_note")),
         )
     )
     records: list[InvoiceRecord] = []
@@ -113,6 +116,15 @@ def _records(session: Session, document: Document) -> list[InvoiceRecord]:
             )
         )
     return records
+
+
+def _identity(record: InvoiceRecord | None) -> str | None:
+    if record is None:
+        return None
+    number = record.invoice_number or "No invoice number"
+    if record.supplier_name:
+        return f"{number} · {record.supplier_name}"
+    return number
 
 
 def _decimal(value: Decimal | None) -> Decimal | None:

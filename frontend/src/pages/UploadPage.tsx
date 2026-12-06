@@ -1,3 +1,4 @@
+import { FileUp } from "lucide-react"
 import { useState, type DragEvent, type FormEvent } from "react"
 import { Link } from "react-router"
 
@@ -66,14 +67,34 @@ export function UploadPage() {
         <p className="mt-1 text-sm text-muted-foreground">
           Supported formats: PDF, JPG, PNG, TIFF, XLSX, XLS, CSV.
         </p>
-        <input
-          aria-label="Choose documents"
-          className="mt-4 block w-full text-sm"
-          type="file"
-          accept={ACCEPT}
-          multiple
-          onChange={(event) => addFiles(event.target.files)}
-        />
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <input
+            id="document-files"
+            aria-label="Choose documents"
+            className="peer sr-only"
+            type="file"
+            accept={ACCEPT}
+            multiple
+            onChange={(event) => {
+              addFiles(event.target.files)
+              event.target.value = ""
+            }}
+          />
+          <Button
+            asChild
+            className="h-9 cursor-pointer px-4 peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50"
+          >
+            <label htmlFor="document-files">
+              <FileUp aria-hidden="true" />
+              Choose files
+            </label>
+          </Button>
+          <p className="text-sm font-medium text-navy">
+            {files.length === 0
+              ? "No file chosen"
+              : `${files.length} ${files.length === 1 ? "file" : "files"} selected`}
+          </p>
+        </div>
         {files.length > 0 ? (
           <ul className="mt-4 divide-y divide-border text-sm">
             {files.map((file) => (

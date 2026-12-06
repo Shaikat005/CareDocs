@@ -17,9 +17,17 @@ from app.core.config import Settings
 from app.extraction.contracts import PROMPT_VERSION, InvoiceDraft
 from app.extraction.exceptions import ExtractionSchemaError, ProviderFailure, ProviderUnavailable
 
-_PROMPT = (
-    Path(__file__).resolve().parents[4] / "prompts" / "invoice_extraction" / f"{PROMPT_VERSION}.md"
-)
+
+def _prompt_text() -> str:
+    filename = f"{PROMPT_VERSION}.md"
+    here = Path(__file__).resolve()
+    candidates = [here.parents[3] / "prompts" / "invoice_extraction" / filename]
+    if len(here.parents) > 4:
+        candidates.append(here.parents[4] / "prompts" / "invoice_extraction" / filename)
+    for path in candidates:
+        if path.is_file():
+            return path.read_text(encoding="utf-8")
+    raise ProviderFailure("The extraction prompt is not installed.", retryable=False)
 
 
 class ConfiguredProvider:
@@ -51,6 +59,7 @@ class ConfiguredProvider:
             )
         from app.extraction.quota import reconcile_quota, reserve_quota
 
+        prompt = _prompt_text()
         bounded = context[: self._settings.llm_max_input_chars]
         estimated = max(1, len(bounded) // 4)
         reserve_quota(self._settings, estimated_tokens=estimated)
@@ -67,7 +76,7 @@ class ConfiguredProvider:
             "max_tokens": self._settings.llm_max_output_tokens,
             "response_format": _response_format(),
             "messages": [
-                {"role": "system", "content": _PROMPT.read_text(encoding="utf-8")},
+                {"role": "system", "content": prompt},
                 {
                     "role": "user",
                     "content": (

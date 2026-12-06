@@ -165,6 +165,8 @@ TEST_POSTGRES_PORT=5434 TEST_REDIS_URL=redis://127.0.0.1:6380/1 uv run pytest
 
 The tests use the database `caredocs_test` and Redis database 1. They skip, with an explicit reason, when the services are not running. GitHub Actions publishes the service containers on ports 5432 and 6379, which matches the test defaults, so CI does not set those variables.
 
+`tests/unit/test_manual_qa.py` checks the manual QA findings. Pack cases run only when `CareDocs_Neutral_Demo_Test_Pack` is present beside the checkout. Those expected values stay in the test harness.
+
 Frontend:
 
 ```bash

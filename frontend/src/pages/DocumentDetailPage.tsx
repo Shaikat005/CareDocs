@@ -33,13 +33,16 @@ export function DocumentDetailPage() {
         ? 2000
         : false,
   })
+  const revision = document.data?.status ?? ""
   const content = useQuery({
-    queryKey: ["document-content", documentId, offset],
+    queryKey: ["document-content", documentId, offset, revision],
     queryFn: () => fetchContent(documentId, offset),
+    enabled: document.isSuccess,
   })
   const history = useQuery({
-    queryKey: ["document-history", documentId],
+    queryKey: ["document-history", documentId, revision],
     queryFn: () => fetchHistory(documentId),
+    enabled: document.isSuccess,
   })
   const preview = useQuery({
     queryKey: ["document-preview", documentId, document.data?.file_format],
@@ -111,39 +114,69 @@ export function DocumentDetailPage() {
           {retryError}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-2 text-sm">
+      <div className="flex min-w-0 flex-wrap gap-2 text-sm">
         <Badge variant="outline">{item.status}</Badge>
         <Badge variant="secondary">{item.file_format.toUpperCase()}</Badge>
-        <span className="text-muted-foreground">{item.progress}% parsed</span>
+        {item.status === "FAILED" ? null : (
+          <span className="text-muted-foreground">{item.progress}% parsed</span>
+        )}
         {item.error_detail ? (
           <span className="text-destructive">{item.error_detail}</span>
         ) : null}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section
-          className="rounded-xl border border-border bg-white p-4"
-          aria-label="Original file"
+      {statusNote(item.status) ? (
+        <p className="text-sm text-muted-foreground">
+          {statusNote(item.status)}
+        </p>
+      ) : null}
+      {spreadsheetFormat(item.file_format) ? (
+        <a
+          className="text-sm text-navy underline"
+          href={`/api/v1/documents/${item.id}/file`}
         >
-          <h2 className="mb-3 text-sm font-semibold text-navy">Original</h2>
-          {preview.data && item.file_format === "pdf" ? (
-            <PdfPreview file={preview.data} requestedPage={requestedPage} />
-          ) : null}
-          {previewUrl && item.file_format !== "pdf" ? (
-            <img
-              src={previewUrl}
-              alt=""
-              className="max-h-[480px] w-full object-contain"
-            />
-          ) : null}
-          <a
-            className="mt-3 inline-block text-sm text-navy underline"
-            href={`/api/v1/documents/${item.id}/file`}
+          Download the original file
+        </a>
+      ) : null}
+      <div
+        className={
+          spreadsheetFormat(item.file_format)
+            ? "grid min-w-0 gap-4"
+            : "grid min-w-0 gap-4 lg:grid-cols-2"
+        }
+      >
+        {spreadsheetFormat(item.file_format) ? null : (
+          <section
+            className="min-w-0 rounded-xl border border-border bg-white p-4"
+            aria-label="Original file"
           >
-            Download the original file
-          </a>
-        </section>
+            <h2 className="mb-3 text-sm font-semibold text-navy">Original</h2>
+            {item.status === "FAILED" && item.file_format === "pdf" ? (
+              <p role="alert" className="text-sm text-destructive">
+                {item.error_detail ?? "This PDF could not be opened."}
+              </p>
+            ) : null}
+            {item.status !== "FAILED" &&
+            preview.data &&
+            item.file_format === "pdf" ? (
+              <PdfPreview file={preview.data} requestedPage={requestedPage} />
+            ) : null}
+            {previewUrl && item.file_format !== "pdf" ? (
+              <img
+                src={previewUrl}
+                alt=""
+                className="max-h-[480px] w-full object-contain"
+              />
+            ) : null}
+            <a
+              className="mt-3 inline-block text-sm text-navy underline"
+              href={`/api/v1/documents/${item.id}/file`}
+            >
+              Download the original file
+            </a>
+          </section>
+        )}
         <section
-          className="rounded-xl border border-border bg-white p-4"
+          className="min-w-0 overflow-hidden rounded-xl border border-border bg-white p-4"
           aria-label="Extracted content"
         >
           <div className="mb-3 flex items-center justify-between gap-3">
@@ -167,9 +200,20 @@ export function DocumentDetailPage() {
               >
                 Next
               </Button>
+              {content.data ? (
+                <span className="self-center text-xs text-muted-foreground">
+                  {offset + 1}–{Math.min(offset + 10, content.data.total)} of{" "}
+                  {content.data.total}
+                </span>
+              ) : null}
             </div>
           </div>
           {content.isPending ? <LoadingState /> : null}
+          {content.data && content.data.items.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No parsed text is stored yet.
+            </p>
+          ) : null}
           {content.data?.items.map((segment) => (
             <article
               key={segment.segment_key}
@@ -200,14 +244,17 @@ export function DocumentDetailPage() {
                   {warning}
                 </p>
               ))}
-              <pre className="mt-2 text-sm whitespace-pre-wrap text-navy">
+              <pre className="mt-2 overflow-x-auto text-sm break-words whitespace-pre-wrap text-navy">
                 {segment.text || "No text"}
               </pre>
               {segment.tables.map((table) => (
-                <div key={table.table_id} className="mt-3 overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                <div
+                  key={table.table_id}
+                  className="mt-3 max-w-full overflow-x-auto"
+                >
+                  <table className="w-max min-w-full text-left text-xs">
                     <tbody>
-                      {table.rows.slice(0, 20).map((row, rowIndex) => (
+                      {table.rows.map((row, rowIndex) => (
                         <tr
                           key={`${table.table_id}-${rowIndex}`}
                           className="border-b border-border"
@@ -242,7 +289,7 @@ export function DocumentDetailPage() {
           {history.data?.map((job) => (
             <li key={job.id} className="px-4 py-3 text-sm">
               <p className="font-medium text-navy">
-                {job.status} · {job.attempt_count} attempts
+                {job.stage} · {job.status} · {job.attempt_count} attempts
               </p>
               {job.error_detail ? (
                 <p className="text-destructive">{job.error_detail}</p>
@@ -253,4 +300,31 @@ export function DocumentDetailPage() {
       </section>
     </div>
   )
+}
+
+function spreadsheetFormat(fileFormat: string) {
+  return fileFormat === "xlsx" || fileFormat === "xls" || fileFormat === "csv"
+}
+
+function statusNote(status: string) {
+  if (status === "PARSED") {
+    return "Parsing finished. Invoice extraction has not run."
+  }
+  if (status === "EXTRACTING") {
+    return "Parsing finished. Invoice extraction is in progress."
+  }
+  if (status === "DEFERRED_QUOTA") {
+    return "Parsing finished. Invoice extraction is waiting for the local quota."
+  }
+  if (status === "FAILED") {
+    return "Processing failed before a completed invoice extraction."
+  }
+  if (
+    status === "VALIDATED" ||
+    status === "NEEDS_REVIEW" ||
+    status === "COMPLETED"
+  ) {
+    return "Parsing finished and invoice extraction has run."
+  }
+  return ""
 }

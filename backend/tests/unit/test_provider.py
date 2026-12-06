@@ -26,6 +26,13 @@ def _settings(**overrides: object) -> Settings:
     return Settings.model_validate(values)
 
 
+def test_prompt_is_available_without_calling_the_model() -> None:
+    from app.extraction.providers.configured_provider import _prompt_text
+
+    text = _prompt_text()
+    assert "untrusted data" in text
+
+
 def test_provider_is_unavailable_until_external_content_is_allowed() -> None:
     provider = ConfiguredProvider(_settings(llm_allow_external_document_content=False))
     assert provider.available() is False

@@ -105,7 +105,6 @@ class JobRepository:
         now = datetime.now(UTC)
         job.status = JobStatus.RUNNING.value
         job.started_at = job.started_at or now
-        job.progress = 10
         job.attempt_count += 1
         job.error_detail = None
         attempt = ProcessingAttempt(

@@ -1,8 +1,9 @@
-"""Login and logout."""
+"""Login, registration, and logout."""
 
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Request, Response
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
@@ -16,6 +17,7 @@ from app.services.auth import (
     get_auth_service,
     get_current_session,
     get_current_user,
+    normalize_email,
     require_csrf,
     set_session_cookie,
 )
@@ -52,6 +54,43 @@ def login(
     user = session.get(User, record.user_id)
     if user is None:
         raise AppError("Sign in to continue.", code="unauthorized", status_code=401)
+    return SessionResponse(
+        user=UserResponse(id=user.id, email=user.email), csrf_token=record.csrf_token
+    )
+
+
+@router.post("/register", response_model=SessionResponse, status_code=201)
+def register(
+    payload: LoginRequest,
+    request: Request,
+    response: Response,
+    auth: AuthService = Depends(get_auth_service),
+    session: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> SessionResponse:
+    address = request.client.host if request.client else "unknown"
+    enforce_rate_limit(
+        settings,
+        f"register:{address}",
+        limit=settings.login_rate_limit,
+        window_seconds=settings.login_rate_window_seconds,
+    )
+    email = normalize_email(payload.email)
+    if email.count("@") != 1 or "." not in email.split("@", 1)[1]:
+        raise AppError("Enter a valid email address.", code="invalid_email", status_code=422)
+    try:
+        user = auth.create_user(email, payload.password)
+        session.flush()
+        record = auth.issue_session(user)
+        session.commit()
+    except IntegrityError as exc:
+        session.rollback()
+        raise AppError(
+            "An account with that email already exists. Sign in instead.",
+            code="email_taken",
+            status_code=409,
+        ) from exc
+    set_session_cookie(response, auth.raw_token(record), settings)
     return SessionResponse(
         user=UserResponse(id=user.id, email=user.email), csrf_token=record.csrf_token
     )

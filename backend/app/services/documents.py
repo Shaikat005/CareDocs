@@ -188,6 +188,13 @@ def segments_for(
     return SegmentPage(items=items, total=int(total), limit=limit, offset=offset)
 
 
+_STAGE_LABELS = {
+    "document_processing": "Parsing",
+    "document_extraction": "Invoice extraction",
+    "diagnostic": "Diagnostic",
+}
+
+
 def history_for(session: Session, document_id: uuid.UUID) -> HistoryResponse:
     jobs = session.scalars(
         select(ProcessingJob)
@@ -204,6 +211,8 @@ def history_for(session: Session, document_id: uuid.UUID) -> HistoryResponse:
         payload.append(
             JobHistory(
                 id=job.id,
+                job_type=job.job_type,
+                stage=_STAGE_LABELS.get(job.job_type, job.job_type),
                 status=job.status,
                 progress=job.progress,
                 attempt_count=job.attempt_count,

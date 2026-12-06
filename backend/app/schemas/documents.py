@@ -100,6 +100,8 @@ class AttemptResponse(BaseModel):
 
 class JobHistory(BaseModel):
     id: uuid.UUID
+    job_type: str
+    stage: str
     status: str
     progress: int
     attempt_count: int

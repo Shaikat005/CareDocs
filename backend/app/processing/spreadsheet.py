@@ -31,12 +31,13 @@ _XLS_FORMULA_WARNING = (
 
 
 def iter_xlsx_segments(path: Path, limits: ProcessingLimits) -> Iterator[ContentSegment]:
+    # Stored files have no suffix. openpyxl rejects a path whose extension is not .xlsx.
+    handle = path.open("rb")
     try:
-        if path.stat().st_size <= 5_000_000:
-            workbook = load_workbook(path, read_only=False, data_only=False)
-        else:
-            workbook = load_workbook(path, read_only=True, data_only=False)
+        read_only = path.stat().st_size > 5_000_000
+        workbook = load_workbook(handle, read_only=read_only, data_only=False)
     except Exception as exc:
+        handle.close()
         raise SpreadsheetParserFailure("The XLSX workbook could not be parsed.") from exc
     try:
         sheets = list(workbook.worksheets)
@@ -50,6 +51,7 @@ def iter_xlsx_segments(path: Path, limits: ProcessingLimits) -> Iterator[Content
             yield segment
     finally:
         workbook.close()
+        handle.close()
 
 
 def iter_xls_segments(path: Path, limits: ProcessingLimits) -> Iterator[ContentSegment]:
