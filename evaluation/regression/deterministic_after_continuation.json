@@ -1,0 +1,231 @@
+{
+  "dataset": "heldout-2026-12-06",
+  "seed": 20261206,
+  "documents": 66,
+  "valid_documents_attempted": 64,
+  "valid_documents_parsed": 64,
+  "expected_rejections": 2,
+  "expected_rejections_correct": 2,
+  "field_accuracy": {
+    "correct": 498,
+    "total": 527,
+    "accuracy": 0.9449715370018975,
+    "wilson_95": [
+      0.9220870276036464,
+      0.9614156971262918
+    ]
+  },
+  "present_field_accuracy": {
+    "correct": 464,
+    "total": 493,
+    "accuracy": 0.9411764705882353,
+    "wilson_95": [
+      0.9167960657224061,
+      0.9587344856645953
+    ]
+  },
+  "missing_field_accuracy": {
+    "correct": 34,
+    "total": 34,
+    "accuracy": 1.0,
+    "wilson_95": [
+      0.8984820937803899,
+      1.0
+    ]
+  },
+  "complete_record_accuracy": {
+    "correct": 67,
+    "total": 75,
+    "accuracy": 0.8933333333333333,
+    "wilson_95": [
+      0.8033843735268642,
+      0.9449515303614383
+    ]
+  },
+  "missed_invoices": 4,
+  "extra_invoices": 3,
+  "line_item_precision": 1.0,
+  "line_item_recall": 1.0,
+  "line_item_f1": 1.0,
+  "line_item_support": {
+    "tp": 104,
+    "fp": 0,
+    "fn": 0
+  },
+  "matched_line_field_accuracy": {
+    "description": 1.0,
+    "quantity": 1.0,
+    "unit_price": 1.0,
+    "line_amount": 1.0,
+    "compared": 104
+  },
+  "present_field_accuracy_by_category": {
+    "credit_note": {
+      "correct": 24,
+      "total": 24,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.8620194241710247,
+        1.0000000000000002
+      ]
+    },
+    "csv_register": {
+      "correct": 48,
+      "total": 48,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.9258973488472576,
+        0.9999999999999998
+      ]
+    },
+    "digital_invoice": {
+      "correct": 120,
+      "total": 120,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.9689797289440706,
+        1.0000000000000002
+      ]
+    },
+    "duplicate_source": {
+      "correct": 8,
+      "total": 8,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.6755843804891231,
+        1.0
+      ]
+    },
+    "incomplete_invoice": {
+      "correct": 6,
+      "total": 9,
+      "accuracy": 0.6666666666666666,
+      "wilson_95": [
+        0.35419734749908977,
+        0.8794184013172571
+      ]
+    },
+    "legacy_xls": {
+      "correct": 24,
+      "total": 24,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.8620194241710247,
+        1.0000000000000002
+      ]
+    },
+    "missing_identifier": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.8928172849426365,
+        1.0
+      ]
+    },
+    "missing_tax": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.8928172849426365,
+        1.0
+      ]
+    },
+    "multipage_invoice": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.8928172849426365,
+        1.0
+      ]
+    },
+    "multiple_invoices": {
+      "correct": 64,
+      "total": 64,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.9433739770288436,
+        1.0
+      ]
+    },
+    "narrative_invoice": {
+      "correct": 0,
+      "total": 24,
+      "accuracy": 0.0,
+      "wilson_95": [
+        0.0,
+        0.13798057582897535
+      ]
+    },
+    "prompt_injection": {
+      "correct": 4,
+      "total": 6,
+      "accuracy": 0.6666666666666666,
+      "wilson_95": [
+        0.2999883213415286,
+        0.903230667440783
+      ]
+    },
+    "receipt": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.8928172849426365,
+        1.0
+      ]
+    },
+    "reconciliation_reference": {
+      "correct": 8,
+      "total": 8,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.6755843804891231,
+        1.0
+      ]
+    },
+    "xlsx_register": {
+      "correct": 64,
+      "total": 64,
+      "accuracy": 1.0,
+      "wilson_95": [
+        0.9433739770288436,
+        1.0
+      ]
+    }
+  },
+  "sample_errors": [
+    {
+      "id": "EVAL_024",
+      "field": "supplier_name",
+      "expected": "Northwind Traders",
+      "observed": null
+    },
+    {
+      "id": "EVAL_025",
+      "field": "supplier_name",
+      "expected": "Contoso Logistics",
+      "observed": null
+    },
+    {
+      "id": "EVAL_026",
+      "field": "supplier_name",
+      "expected": "Fabrikam Parts",
+      "observed": null
+    },
+    {
+      "id": "EVAL_062",
+      "field": "subtotal",
+      "expected": "10.00",
+      "observed": null
+    },
+    {
+      "id": "EVAL_062",
+      "field": "currency",
+      "expected": "USD",
+      "observed": null
+    }
+  ]
+}

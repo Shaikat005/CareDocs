@@ -1,0 +1,3 @@
+INVOICE = ae
+Invoice_number::SCN-1005 ae o
+Total: 60.00 USD ae :

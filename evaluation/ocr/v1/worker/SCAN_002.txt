@@ -1,0 +1,6 @@
+INVOICE
+
+Invoice number: SCN-1002
+Total: 18.50 USD
+
+Visit 1 18.50 18.50

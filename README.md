@@ -73,7 +73,9 @@ Measured on 6 December 2026, and not assumed:
 - Backend `pytest tests` on isolated database `caredocs_test`: 103 passed, 1 skipped, exit 0. Coverage 74%.
 - Frontend Vitest: 4 passed, exit 0.
 - Held-out deterministic extraction is in `evaluation/heldout/v1/deterministic_score.json`. Digital present-field accuracy was 120/120. Overall present-field accuracy, including four narrative invoices the deterministic parser missed, was 464/493.
-- Live Groq evaluation was not run. A request to the Groq models endpoint returned HTTP 403, so free-tier inference was not confirmed.
+- The v1 scores above are the original baseline and were not overwritten. A later continuation-page fix recovered the 24 missed line items on that same set (`evaluation/regression/deterministic_after_continuation.json`, line-item F1 1.0 on 104 lines). That file is a regression, not a replacement baseline.
+- An unfamiliar v2 set, `heldout-v2-2026-12-06`, scored 0/89 present fields. Its labels use different wording from v1. The pipeline was not changed after that score.
+- The earlier Groq HTTP 403 was Cloudflare error 1010 on a request with no user agent. With a user agent, the models endpoint returned 200 from the host and from the worker. One synthetic chat completion returned method `llm`. Paid fallback stays off.
 
 `PARSED` means the file was read. `VALIDATED` means financial checks finished. Neither status means a model ran. A file hash is not duplicate-invoice detection.
 

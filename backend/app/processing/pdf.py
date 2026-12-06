@@ -360,6 +360,34 @@ def _choose_tables(
     return tables, []
 
 
+def split_description_line(line: str) -> tuple[tuple[str, str, str, str] | None, bool]:
+    """Split description, quantity, unit price, and amount from one text line.
+
+    A description may contain a number. More than one price and one amount is
+    ambiguous, and this function does not guess a quantity for that line.
+    """
+    parts = line.split()
+    numeric_tail = 0
+    for token in reversed(parts):
+        if _NUMBER_TOKEN.match(token) is None:
+            break
+        numeric_tail += 1
+    decimal_tail = 0
+    for token in reversed(parts[-numeric_tail:] if numeric_tail else []):
+        if "." not in token:
+            break
+        decimal_tail += 1
+    if decimal_tail > 2 or (decimal_tail == 0 and numeric_tail > 3):
+        return None, True
+    if len(parts) < 4 or numeric_tail < 3:
+        return None, False
+    amount, price, quantity = parts[-1], parts[-2], parts[-3]
+    description = " ".join(parts[:-3]).strip()
+    if not description:
+        return None, False
+    return (description, quantity, price, amount), False
+
+
 def _recover_line_rows(text: str) -> tuple[list[list[str | None]] | None, bool]:
     """Split a four-column line. Extra trailing numbers make the row ambiguous."""
     lines = [line.strip() for line in text.splitlines()]
@@ -368,30 +396,16 @@ def _recover_line_rows(text: str) -> tuple[list[list[str | None]] | None, bool]:
         return None, False
     rows: list[list[str | None]] = [["Description", "Qty", "Unit price", "Amount"]]
     for line in lines[start + 1 :]:
-        if not line:
+        if not line or _LINE_STOP.match(line):
+            if line and _LINE_STOP.match(line):
+                break
             continue
-        if _LINE_STOP.match(line):
-            break
-        parts = line.split()
-        numeric_tail = 0
-        for token in reversed(parts):
-            if _NUMBER_TOKEN.match(token) is None:
-                break
-            numeric_tail += 1
-        decimal_tail = 0
-        for token in reversed(parts[-numeric_tail:] if numeric_tail else []):
-            if "." not in token:
-                break
-            decimal_tail += 1
-        if decimal_tail > 2 or (decimal_tail == 0 and numeric_tail > 3):
+        parsed, ambiguous = split_description_line(line)
+        if ambiguous:
             return None, True
-        if len(parts) < 4 or numeric_tail < 3:
+        if parsed is None:
             continue
-        amount, price, quantity = parts[-1], parts[-2], parts[-3]
-        description = " ".join(parts[:-3]).strip()
-        if not description:
-            continue
-        rows.append([description, quantity, price, amount])
+        rows.append(list(parsed))
     if len(rows) < 2:
         return None, False
     return rows, False

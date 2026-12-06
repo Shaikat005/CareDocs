@@ -30,6 +30,17 @@ def _prompt_text() -> str:
     raise ProviderFailure("The extraction prompt is not installed.", retryable=False)
 
 
+def _provider_error(response: httpx.Response) -> str:
+    """Return a status and error code. The body can contain request text, so it is not kept."""
+    code: object = response.status_code
+    try:
+        error = response.json().get("error") or {}
+        code = error.get("code") or error.get("type") or code
+    except (json.JSONDecodeError, AttributeError, ValueError):
+        code = response.status_code
+    return f"HTTP {response.status_code} {code}"
+
+
 class ConfiguredProvider:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -92,7 +103,8 @@ class ConfiguredProvider:
             response = httpx.post(
                 f"{base}/chat/completions",
                 headers={
-                    "Authorization": f"Bearer {self._settings.llm_api_key.get_secret_value()}"
+                    "Authorization": f"Bearer {self._settings.llm_api_key.get_secret_value()}",
+                    "User-Agent": "CareDocs/0.1",
                 },
                 json=payload,
                 timeout=self._settings.llm_timeout_seconds,
@@ -112,7 +124,10 @@ class ConfiguredProvider:
         if response.status_code >= 500:
             raise ProviderFailure("The model provider returned an error.", retryable=True)
         if response.status_code >= 400:
-            raise ProviderFailure("The model provider rejected the request.", retryable=False)
+            raise ProviderFailure(
+                f"The model provider rejected the request ({_provider_error(response)}).",
+                retryable=False,
+            )
         draft = self._parse(response.json())
         actual = (self.input_tokens or 0) + (self.output_tokens or 0)
         reconcile_quota(

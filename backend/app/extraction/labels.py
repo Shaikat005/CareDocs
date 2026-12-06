@@ -6,11 +6,12 @@ Only a value that follows a recognized label is kept. Missing labels stay null.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 
 from app.extraction.contracts import DocumentKind, InvoiceDraft
 from app.extraction.normalization import parse_date, parse_money
 from app.extraction.segmentation import InvoiceSpan
-from app.extraction.tabular import lines_from_tables
+from app.extraction.tabular import lines_for_span
 
 _LABELS: tuple[tuple[str, str], ...] = (
     (
@@ -51,7 +52,9 @@ def extract_labeled(span: InvoiceSpan) -> InvoiceDraft:
         parsed_date = None
     if any(item[2] for item in money.values()):
         warnings.append("A monetary value is ambiguous and was not normalized.")
-    line_items = lines_from_tables(span.segments) or None
+    parsed_lines, line_warnings = lines_for_span(span.segments)
+    warnings.extend(line_warnings)
+    line_items = parsed_lines or None
     financial = _financial_document(text, values, span, line_items)
     document_type: DocumentKind = "invoice"
     if re.search(r"(?i)\bcredit note\b", text):
@@ -97,13 +100,18 @@ def extract_labeled(span: InvoiceSpan) -> InvoiceDraft:
 _FINANCIAL = re.compile(
     r"(?i)\b(?:invoice|receipt|credit note|subtotal|amount due|unit price|qty|quantity)\b"
 )
+_NARRATIVE = re.compile(r"(?i)\b(?:please pay|billed|amount to settle|to settle|supplied by)\b")
+_MONEY = re.compile(r"\b\d+\.\d{2}\b")
+_NARRATIVE_AMOUNT = re.compile(
+    r"(?i)\b\d+(?:\.\d{2})?\s*(?:usd|eur|gbp|pounds?|dollars?|euros?)\b"
+)
 
 
 def _financial_document(
     text: str,
     values: dict[str, str | None],
     span: InvoiceSpan,
-    line_items: list[object] | None,
+    line_items: Sequence[object] | None,
 ) -> bool:
     """A missing number or total does not by itself make a document unrelated."""
     if span.invoice_number or line_items:
@@ -111,7 +119,9 @@ def _financial_document(
     labeled = ("invoice_number", "subtotal", "tax", "total")
     if any(values[name] for name in labeled):
         return True
-    if values["supplier_name"] and re.search(r"\b\d+\.\d{2}\b", text):
+    if values["supplier_name"] and _MONEY.search(text):
+        return True
+    if _NARRATIVE.search(text) and (_MONEY.search(text) or _NARRATIVE_AMOUNT.search(text)):
         return True
     return _FINANCIAL.search(text) is not None
 

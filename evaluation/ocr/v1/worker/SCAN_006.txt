@@ -1,0 +1,3 @@
+INVOICE
+Invoice number: SCN-1006
+Total: 15.00 USD

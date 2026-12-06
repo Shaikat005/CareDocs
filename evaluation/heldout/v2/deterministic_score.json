@@ -1,0 +1,92 @@
+{
+  "dataset": "heldout-v2-2026-12-06",
+  "seed": 20261207,
+  "documents": 15,
+  "valid_documents_attempted": 14,
+  "valid_documents_parsed": 14,
+  "expected_rejections": 1,
+  "expected_rejections_correct": 1,
+  "field_accuracy": {
+    "correct": 0,
+    "total": 100,
+    "accuracy": 0.0,
+    "wilson_95": [
+      0.0,
+      0.03699480747600191
+    ]
+  },
+  "present_field_accuracy": {
+    "correct": 0,
+    "total": 89,
+    "accuracy": 0.0,
+    "wilson_95": [
+      0.0,
+      0.04137800296418846
+    ]
+  },
+  "missing_field_accuracy": {
+    "correct": 0,
+    "total": 11,
+    "accuracy": 0.0,
+    "wilson_95": [
+      2.057132194452876e-17,
+      0.2588400172488141
+    ]
+  },
+  "complete_record_accuracy": {
+    "correct": 1,
+    "total": 14,
+    "accuracy": 0.07142857142857142,
+    "wilson_95": [
+      0.012721886112291648,
+      0.3146926955395781
+    ]
+  },
+  "missed_invoices": 13,
+  "extra_invoices": 13,
+  "line_item_precision": null,
+  "line_item_recall": 0.0,
+  "line_item_f1": null,
+  "line_item_support": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 28
+  },
+  "matched_line_field_accuracy": {
+    "description": null,
+    "quantity": null,
+    "unit_price": null,
+    "line_amount": null,
+    "compared": 0
+  },
+  "present_field_accuracy_by_category": {
+    "narrative_invoice": {
+      "correct": 0,
+      "total": 12,
+      "accuracy": 0.0,
+      "wilson_95": [
+        0.0,
+        0.2425007574992425
+      ]
+    },
+    "unfamiliar_invoice": {
+      "correct": 0,
+      "total": 64,
+      "accuracy": 0.0,
+      "wilson_95": [
+        0.0,
+        0.056626022971156334
+      ]
+    },
+    "unfamiliar_multipage": {
+      "correct": 0,
+      "total": 24,
+      "accuracy": 0.0,
+      "wilson_95": [
+        0.0,
+        0.13798057582897535
+      ]
+    }
+  },
+  "sample_errors": []
+}

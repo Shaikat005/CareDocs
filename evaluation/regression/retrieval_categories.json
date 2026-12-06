@@ -1,0 +1,83 @@
+{
+  "dataset": "heldout-2026-12-06",
+  "note": "Diagnostic comparison on the original held-out text. Labels were not edited.",
+  "documents": 64,
+  "chunks": 64,
+  "index_seconds": 3.326,
+  "embedding_space": "fastembed:sentence-transformers/all-MiniLM-L6-v2:d13954661f83248295ba75c1ed411eef3b7b936e",
+  "normalization": "FastEmbed pooled normalized vectors. Semantic mode does not use keywords.",
+  "categories": {
+    "conceptual:hybrid": {
+      "queries": 2,
+      "precision_at_5": 0.5,
+      "recall_at_5": 0.75,
+      "mrr": 0.6666666666666666
+    },
+    "conceptual:keyword": {
+      "queries": 2,
+      "precision_at_5": 0.3,
+      "recall_at_5": 0.5,
+      "mrr": 0.5
+    },
+    "conceptual:semantic": {
+      "queries": 2,
+      "precision_at_5": 0.5,
+      "recall_at_5": 0.75,
+      "mrr": 0.6666666666666666
+    },
+    "entity_name:hybrid": {
+      "queries": 6,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.44698819698819703,
+      "mrr": 1.0
+    },
+    "entity_name:keyword": {
+      "queries": 6,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.44698819698819703,
+      "mrr": 1.0
+    },
+    "entity_name:semantic": {
+      "queries": 6,
+      "precision_at_5": 0.9,
+      "recall_at_5": 0.396988196988197,
+      "mrr": 1.0
+    },
+    "exact_identifier:hybrid": {
+      "queries": 47,
+      "precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "mrr": 0.975177304964539
+    },
+    "exact_identifier:keyword": {
+      "queries": 47,
+      "precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "mrr": 0.975177304964539
+    },
+    "exact_identifier:semantic": {
+      "queries": 47,
+      "precision_at_5": 0.05106382978723405,
+      "recall_at_5": 0.2553191489361702,
+      "mrr": 0.24109549149638423
+    },
+    "paraphrase:hybrid": {
+      "queries": 6,
+      "precision_at_5": 0.9333333333333332,
+      "recall_at_5": 0.41365486365486365,
+      "mrr": 1.0
+    },
+    "paraphrase:keyword": {
+      "queries": 6,
+      "precision_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0
+    },
+    "paraphrase:semantic": {
+      "queries": 6,
+      "precision_at_5": 0.9333333333333332,
+      "recall_at_5": 0.41365486365486365,
+      "mrr": 1.0
+    }
+  }
+}

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 from decimal import Decimal
 from pathlib import Path
@@ -18,7 +19,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.processing.exceptions import ProcessingError
 from tests.unit.test_manual_qa import _invoices
 
-DATASET = Path(__file__).resolve().parent / "v1"
+DATASET = Path(os.environ["DATASET_DIR"]) if os.environ.get("DATASET_DIR") else Path(__file__).resolve().parent / "v1"
 FIELDS = (
     "invoice_number",
     "invoice_date",
@@ -165,7 +166,9 @@ def main() -> None:
         },
         "sample_errors": errors,
     }
-    (DATASET / "deterministic_score.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    output = Path(os.environ["SCORE_OUTPUT"]) if os.environ.get("SCORE_OUTPUT") else DATASET / "deterministic_score.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({key: result[key] for key in (
         "documents", "valid_documents_parsed", "present_field_accuracy",
         "missing_field_accuracy", "complete_record_accuracy", "line_item_f1",

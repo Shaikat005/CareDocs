@@ -1,0 +1,473 @@
+{
+  "version": "heldout-v2-2026-12-06",
+  "seed": 20261207,
+  "methodology": "Labels were written in generate_v2.py before rendering. Wording is not the v1 template.",
+  "document_count": 15,
+  "documents": [
+    {
+      "id": "V2_001",
+      "filename": "V2_001.pdf",
+      "category": "unfamiliar_invoice",
+      "sha256": "6993b1f2ad5cd05f0ebd820b816342cdeb64020739850dfc4c1f9cc1eb9fe63d",
+      "byte_size": 1165,
+      "invoices": [
+        {
+          "invoice_number": "K000",
+          "invoice_date": "2026-01-04",
+          "supplier_name": "Kepler Supply",
+          "customer_name": "West Dock",
+          "subtotal": "17.00",
+          "tax": null,
+          "total": "17.00",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Crate 1",
+              "quantity": "1",
+              "unit_price": "8.00",
+              "line_amount": "8.00"
+            },
+            {
+              "description": "Crate 2",
+              "quantity": "1",
+              "unit_price": "9.00",
+              "line_amount": "9.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_002",
+      "filename": "V2_002.pdf",
+      "category": "unfamiliar_invoice",
+      "sha256": "4ff13e52719f821f9e2542eebaeef1e72a7fcc864407f2278d958150231ea299",
+      "byte_size": 1171,
+      "invoices": [
+        {
+          "invoice_number": "K001",
+          "invoice_date": "2026-02-04",
+          "supplier_name": "Orion Freight",
+          "customer_name": "Lumen Clinic",
+          "subtotal": "38.00",
+          "tax": null,
+          "total": "38.00",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Crate 1",
+              "quantity": "2",
+              "unit_price": "9.00",
+              "line_amount": "18.00"
+            },
+            {
+              "description": "Crate 2",
+              "quantity": "2",
+              "unit_price": "10.00",
+              "line_amount": "20.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_003",
+      "filename": "V2_003.pdf",
+      "category": "unfamiliar_invoice",
+      "sha256": "e133fe451ce465dc89210654a2cddcb58a881aa7f4577879e406137cd32259c1",
+      "byte_size": 1166,
+      "invoices": [
+        {
+          "invoice_number": "K002",
+          "invoice_date": "2026-03-04",
+          "supplier_name": "Pallet & Co",
+          "customer_name": "Field School",
+          "subtotal": "21.00",
+          "tax": null,
+          "total": "21.00",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Crate 1",
+              "quantity": "1",
+              "unit_price": "10.00",
+              "line_amount": "10.00"
+            },
+            {
+              "description": "Crate 2",
+              "quantity": "1",
+              "unit_price": "11.00",
+              "line_amount": "11.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_004",
+      "filename": "V2_004.pdf",
+      "category": "unfamiliar_invoice",
+      "sha256": "f999e9b5a8b92a4c0e7f1fbe3d8a38f3d0de23fca20fa4b00ce96728da58719d",
+      "byte_size": 1167,
+      "invoices": [
+        {
+          "invoice_number": "K003",
+          "invoice_date": "2026-04-04",
+          "supplier_name": "Nimbus Parts",
+          "customer_name": "Brick Market",
+          "subtotal": "46.00",
+          "tax": null,
+          "total": "46.00",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Crate 1",
+              "quantity": "2",
+              "unit_price": "11.00",
+              "line_amount": "22.00"
+            },
+            {
+              "description": "Crate 2",
+              "quantity": "2",
+              "unit_price": "12.00",
+              "line_amount": "24.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_005",
+      "filename": "V2_005.pdf",
+      "category": "unfamiliar_invoice",
+      "sha256": "4907ba3f32e840136f549ab2a0c1208ce8b930114b92312c944cb14381d5c20f",
+      "byte_size": 1166,
+      "invoices": [
+        {
+          "invoice_number": "K004",
+          "invoice_date": "2026-05-04",
+          "supplier_name": "Kepler Supply",
+          "customer_name": "West Dock",
+          "subtotal": "25.00",
+          "tax": null,
+          "total": "25.00",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Crate 1",
+              "quantity": "1",
+              "unit_price": "12.00",
+              "line_amount": "12.00"
+            },
+            {
+              "description": "Crate 2",
+              "quantity": "1",
+              "unit_price": "13.00",
+              "line_amount": "13.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_006",
+      "filename": "V2_006.pdf",
+      "category": "unfamiliar_invoice",
+      "sha256": "15a0cccb8ffa164e811df648042be78dc8423d04a6433a0f6fa054d39f7d3aa7",
+      "byte_size": 1168,
+      "invoices": [
+        {
+          "invoice_number": "K005",
+          "invoice_date": "2026-06-04",
+          "supplier_name": "Orion Freight",
+          "customer_name": "Lumen Clinic",
+          "subtotal": "54.00",
+          "tax": null,
+          "total": "54.00",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Crate 1",
+              "quantity": "2",
+              "unit_price": "13.00",
+              "line_amount": "26.00"
+            },
+            {
+              "description": "Crate 2",
+              "quantity": "2",
+              "unit_price": "14.00",
+              "line_amount": "28.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_007",
+      "filename": "V2_007.pdf",
+      "category": "unfamiliar_invoice",
+      "sha256": "3ba894a2989f20010a18f2f3ee4aed88a0de8abcec8888e4ea44c1cd04f4fc04",
+      "byte_size": 1168,
+      "invoices": [
+        {
+          "invoice_number": "K006",
+          "invoice_date": "2026-07-04",
+          "supplier_name": "Pallet & Co",
+          "customer_name": "Field School",
+          "subtotal": "29.00",
+          "tax": null,
+          "total": "29.00",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Crate 1",
+              "quantity": "1",
+              "unit_price": "14.00",
+              "line_amount": "14.00"
+            },
+            {
+              "description": "Crate 2",
+              "quantity": "1",
+              "unit_price": "15.00",
+              "line_amount": "15.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_008",
+      "filename": "V2_008.pdf",
+      "category": "unfamiliar_invoice",
+      "sha256": "d43807d64950fa17b5a2309c52cba1437ac5419c6fbef3b9e1990c783ed8b352",
+      "byte_size": 1168,
+      "invoices": [
+        {
+          "invoice_number": "K007",
+          "invoice_date": "2026-08-04",
+          "supplier_name": "Nimbus Parts",
+          "customer_name": "Brick Market",
+          "subtotal": "62.00",
+          "tax": null,
+          "total": "62.00",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Crate 1",
+              "quantity": "2",
+              "unit_price": "15.00",
+              "line_amount": "30.00"
+            },
+            {
+              "description": "Crate 2",
+              "quantity": "2",
+              "unit_price": "16.00",
+              "line_amount": "32.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_009",
+      "filename": "V2_009.pdf",
+      "category": "unfamiliar_multipage",
+      "sha256": "bd84a840e0d74d3fd3a1af6938dbba949c45560f087badc6c462a5821d56a197",
+      "byte_size": 1608,
+      "invoices": [
+        {
+          "invoice_number": "K020",
+          "invoice_date": "2026-03-04",
+          "supplier_name": "Kepler Supply",
+          "customer_name": "West Dock",
+          "subtotal": "118.00",
+          "tax": null,
+          "total": "118.00",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Crate 1",
+              "quantity": "1",
+              "unit_price": "28.00",
+              "line_amount": "28.00"
+            },
+            {
+              "description": "Crate 2",
+              "quantity": "1",
+              "unit_price": "29.00",
+              "line_amount": "29.00"
+            },
+            {
+              "description": "Crate 3",
+              "quantity": "1",
+              "unit_price": "30.00",
+              "line_amount": "30.00"
+            },
+            {
+              "description": "Crate 4",
+              "quantity": "1",
+              "unit_price": "31.00",
+              "line_amount": "31.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_010",
+      "filename": "V2_010.pdf",
+      "category": "unfamiliar_multipage",
+      "sha256": "4e1a7f2f56f986efc0063931bde0769e3d81c12e2e8132cb0be6a3a9cb0cc200",
+      "byte_size": 1608,
+      "invoices": [
+        {
+          "invoice_number": "K021",
+          "invoice_date": "2026-04-04",
+          "supplier_name": "Orion Freight",
+          "customer_name": "Lumen Clinic",
+          "subtotal": "244.00",
+          "tax": null,
+          "total": "244.00",
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Crate 1",
+              "quantity": "2",
+              "unit_price": "29.00",
+              "line_amount": "58.00"
+            },
+            {
+              "description": "Crate 2",
+              "quantity": "2",
+              "unit_price": "30.00",
+              "line_amount": "60.00"
+            },
+            {
+              "description": "Crate 3",
+              "quantity": "2",
+              "unit_price": "31.00",
+              "line_amount": "62.00"
+            },
+            {
+              "description": "Crate 4",
+              "quantity": "2",
+              "unit_price": "32.00",
+              "line_amount": "64.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_011",
+      "filename": "V2_011.pdf",
+      "category": "unfamiliar_multipage",
+      "sha256": "e82c3ee2248bdff6322fd474ebb9ad19638fa3ad6d864a0a39f3e62437313a53",
+      "byte_size": 1605,
+      "invoices": [
+        {
+          "invoice_number": "K022",
+          "invoice_date": "2026-05-04",
+          "supplier_name": "Pallet & Co",
+          "customer_name": "Field School",
+          "subtotal": "126.00",
+          "tax": null,
+          "total": "126.00",
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Crate 1",
+              "quantity": "1",
+              "unit_price": "30.00",
+              "line_amount": "30.00"
+            },
+            {
+              "description": "Crate 2",
+              "quantity": "1",
+              "unit_price": "31.00",
+              "line_amount": "31.00"
+            },
+            {
+              "description": "Crate 3",
+              "quantity": "1",
+              "unit_price": "32.00",
+              "line_amount": "32.00"
+            },
+            {
+              "description": "Crate 4",
+              "quantity": "1",
+              "unit_price": "33.00",
+              "line_amount": "33.00"
+            }
+          ]
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_012",
+      "filename": "V2_012.pdf",
+      "category": "narrative_invoice",
+      "sha256": "86ecdbd9ff10fd0ed9fe3ab48abdbb006389bc438e8187b3e70c1781ec554e23",
+      "byte_size": 1079,
+      "invoices": [
+        {
+          "invoice_number": "K-440",
+          "supplier_name": "Kepler Supply",
+          "customer_name": "West Dock",
+          "total": "88.00",
+          "currency": "USD",
+          "invoice_date": "2026-02-11"
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_013",
+      "filename": "V2_013.pdf",
+      "category": "narrative_invoice",
+      "sha256": "1e29161f2934aeff5b649c6419f69e6027cd39c569f4c5b89dfb01192f6cea09",
+      "byte_size": 1044,
+      "invoices": [
+        {
+          "invoice_number": "R-12",
+          "supplier_name": "Orion Freight",
+          "customer_name": "Lumen Clinic",
+          "total": "64.50",
+          "currency": "EUR",
+          "invoice_date": "2026-03-09"
+        }
+      ],
+      "document_type": "invoice"
+    },
+    {
+      "id": "V2_014",
+      "filename": "V2_014.pdf",
+      "category": "non_invoice",
+      "sha256": "645a8466b89fed8b917b024014a767853187448708cdbb10499ceb064556033c",
+      "byte_size": 1018,
+      "invoices": [],
+      "document_type": "non_invoice"
+    },
+    {
+      "id": "V2_015",
+      "filename": "V2_015.pdf",
+      "category": "corrupted_pdf",
+      "sha256": "08a136cbf3333e404721fbba4ecabf1b542fd6633d3ea49f1fcf0decbe62326d",
+      "byte_size": 19,
+      "invoices": [],
+      "document_type": "rejected",
+      "expected_failure": "corrupted_document"
+    }
+  ]
+}

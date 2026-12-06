@@ -25,24 +25,33 @@ class EmbeddingUnavailable(Exception):
 
 
 def embedding_space_id(settings: Settings) -> str:
-    revision = _revision(settings.embedding_cache_dir)
+    revision = _revision(resolved_cache_dir(settings))
     return f"{RUNTIME}:{settings.embedding_model}:{revision}"
+
+
+def resolved_cache_dir(settings: Settings) -> str:
+    """Use the configured cache, or a persistent directory outside /tmp."""
+    if settings.embedding_cache_dir.strip():
+        return settings.embedding_cache_dir
+    path = Path.home() / ".cache" / "caredocs" / "fastembed"
+    path.mkdir(parents=True, exist_ok=True)
+    return str(path)
 
 
 def _revision(cache_dir: str) -> str:
     root = Path(cache_dir) / "models--qdrant--all-MiniLM-L6-v2-onnx" / "snapshots"
     if not root.is_dir():
         return "unverified"
-    snapshots = sorted(path.name for path in root.iterdir() if path.is_dir())
+    snapshots = sorted(path for path in root.iterdir() if path.is_dir())
     if len(snapshots) != 1:
         return "unverified"
-    return snapshots[0]
+    return snapshots[0].name
 
 
 def embed_texts(settings: Settings, texts: list[str]) -> list[list[float]]:
     if settings.embedding_model != MODEL_ID or settings.embedding_provider != RUNTIME:
         raise EmbeddingUnavailable()
-    model = _model(settings.embedding_cache_dir, settings.embedding_threads)
+    model = _model(resolved_cache_dir(settings), settings.embedding_threads)
     rows: list[list[float]] = []
     batch_size = settings.embedding_batch_size
     for start in range(0, len(texts), batch_size):
@@ -57,6 +66,19 @@ def embed_texts(settings: Settings, texts: list[str]) -> list[list[float]]:
 
 
 @lru_cache(maxsize=1)
+def count_tokens(settings: Settings, text: str) -> int | None:
+    """Return the MiniLM token count, or None when the model cannot be loaded."""
+    try:
+        model = _model(resolved_cache_dir(settings), settings.embedding_threads)
+        counter = getattr(model, "model", None)
+        token_count = getattr(counter, "token_count", None)
+        if token_count is None:
+            return None
+        return int(token_count(text))
+    except (EmbeddingUnavailable, OSError, RuntimeError, ValueError):
+        return None
+
+
 def _model(cache_dir: str, threads: int) -> Any:
     try:
         from fastembed import TextEmbedding

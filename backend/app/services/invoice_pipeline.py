@@ -258,30 +258,30 @@ def _drafts(segments: list[DocumentSegment]) -> list[InvoiceDraft]:
     return drafts
 
 
-def _maybe_model(
-    provider: ConfiguredProvider, draft: InvoiceDraft, segments: list[DocumentSegment]
-) -> InvoiceDraft:
-    if draft.document_type == "non_invoice" or not provider.available():
-        return draft
-    related = [
-        segment for segment in segments if segment.segment_key in set(draft.segment_keys)
-    ]
+def _draft_complete(draft: InvoiceDraft, segments: list[DocumentSegment]) -> bool:
+    related = [segment for segment in segments if segment.segment_key in set(draft.segment_keys)]
     spreadsheet = bool(related) and all(
         segment.content_type in {"sheet", "csv"} for segment in related
     )
-    if (
-        spreadsheet
-        and draft.invoice_number
-        and draft.total is not None
-        and not draft.warnings
-    ):
+    if draft.warnings:
+        return False
+    if spreadsheet and draft.invoice_number and draft.total is not None:
+        return True
+    return bool(draft.invoice_number and draft.total is not None and draft.line_items)
+
+
+def _maybe_model(
+    provider: ConfiguredProvider, draft: InvoiceDraft, segments: list[DocumentSegment]
+) -> InvoiceDraft:
+    if draft.document_type == "non_invoice":
         return draft
-    if (
-        draft.invoice_number
-        and draft.total is not None
-        and draft.line_items
-        and not draft.warnings
-    ):
+    if _draft_complete(draft, segments):
+        return draft
+    if not provider.available():
+        draft.warnings.append(
+            "Deterministic extraction did not complete this financial record, "
+            "and no extraction model is available."
+        )
         return draft
     context = "\n".join(
         segment.text or "" for segment in segments if segment.segment_key in set(draft.segment_keys)

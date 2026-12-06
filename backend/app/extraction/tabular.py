@@ -167,6 +167,77 @@ def _line(
     )
 
 
+_LINE_HEADER = re.compile(r"(?i)^description\s+qty\s+unit\s+price\s+amount\s*$")
+_OTHER_HEADER = re.compile(r"(?i)^description\b.+\b(qty|quantity|amount|discount|tax)\b")
+_LINE_STOP = re.compile(r"(?i)^(subtotal|tax|vat|gst|total|amount due|grand total)\b")
+_AMBIGUOUS_ROW = (
+    "A continuation row had more numeric values than quantity, unit price, and amount."
+)
+
+
+def lines_for_span(segments: list[DocumentSegment]) -> tuple[list[LineItemDraft], list[str]]:
+    """Read line items for one invoice, including a continuation page.
+
+    A header on an earlier page of this span applies to later pages of the same
+    span. A different header clears that schema. Repeated rows are kept once.
+    """
+    from app.processing.pdf import split_description_line
+
+    items = lines_from_tables(segments)
+    warnings: list[str] = []
+    schema = False
+    seen = {_line_key(item) for item in items}
+    for segment in segments:
+        for offset, raw_line in enumerate((segment.text or "").splitlines(), start=1):
+            line = raw_line.strip()
+            if not line:
+                continue
+            if _LINE_HEADER.match(line):
+                schema = True
+                continue
+            if _OTHER_HEADER.match(line):
+                schema = False
+                continue
+            if not schema or _LINE_STOP.match(line):
+                continue
+            parsed, ambiguous = split_description_line(line)
+            if ambiguous:
+                if _AMBIGUOUS_ROW not in warnings:
+                    warnings.append(_AMBIGUOUS_ROW)
+                continue
+            if parsed is None:
+                continue
+            description, quantity_raw, price_raw, amount_raw = parsed
+            quantity, _, quantity_ambiguous = parse_money(quantity_raw)
+            price, _, price_ambiguous = parse_money(price_raw)
+            amount, _, amount_ambiguous = parse_money(amount_raw)
+            item = LineItemDraft(
+                description=description,
+                quantity=None if quantity_ambiguous else quantity,
+                unit_price=None if price_ambiguous else price,
+                line_amount=None if amount_ambiguous else amount,
+                quantity_raw=quantity_raw,
+                unit_price_raw=price_raw,
+                line_amount_raw=amount_raw,
+                source_row=offset,
+            )
+            key = _line_key(item)
+            if key in seen:
+                continue
+            seen.add(key)
+            items.append(item)
+    return items, warnings
+
+
+def _line_key(item: LineItemDraft) -> tuple[str, str, str, str]:
+    return (
+        (item.description or "").casefold(),
+        str(item.quantity),
+        str(item.unit_price),
+        str(item.line_amount),
+    )
+
+
 def lines_from_tables(segments: list[DocumentSegment]) -> list[LineItemDraft]:
     """Read line items from tables that already name description and amount columns."""
     items: list[LineItemDraft] = []

@@ -1,0 +1,6 @@
+INVOICE
+
+Invoice number: SCN-1001
+Total: 42.00 USD
+
+Cable 1 12.00 12.00

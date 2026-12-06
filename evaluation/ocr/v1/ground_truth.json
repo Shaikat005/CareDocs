@@ -1,0 +1,49 @@
+{
+  "documents": [
+    {
+      "filename": "SCAN_001.png",
+      "kind": "clear",
+      "text": "INVOICE\nInvoice number: SCN-1001\nTotal: 42.00 USD\nCable 1 12.00 12.00"
+    },
+    {
+      "filename": "SCAN_002.png",
+      "kind": "clear",
+      "text": "INVOICE\nInvoice number: SCN-1002\nTotal: 18.50 USD\nVisit 1 18.50 18.50"
+    },
+    {
+      "filename": "SCAN_003.png",
+      "kind": "rotated",
+      "text": "INVOICE\nInvoice number: SCN-1003\nTotal: 75.00 USD"
+    },
+    {
+      "filename": "SCAN_004.png",
+      "kind": "blurry",
+      "text": "INVOICE\nInvoice number: SCN-1004\nTotal: 33.25 USD"
+    },
+    {
+      "filename": "SCAN_005.png",
+      "kind": "noisy",
+      "text": "INVOICE\nInvoice number: SCN-1005\nTotal: 60.00 USD"
+    },
+    {
+      "filename": "SCAN_006.png",
+      "kind": "low_contrast",
+      "text": "INVOICE\nInvoice number: SCN-1006\nTotal: 15.00 USD"
+    },
+    {
+      "filename": "SCAN_007.png",
+      "kind": "small_font",
+      "text": "INVOICE\nInvoice number: SCN-1007\nTotal: 9.99 USD"
+    },
+    {
+      "filename": "SCAN_008.png",
+      "kind": "clear",
+      "text": "INVOICE\nInvoice number: SCN-1008\nTotal: 120.00 USD\nPage 1 of 2"
+    },
+    {
+      "filename": "SCAN_009.png",
+      "kind": "clear",
+      "text": "Continued\nInvoice number: SCN-1008\nTotal: 120.00 USD\nLabor 2 40.00 80.00"
+    }
+  ]
+}

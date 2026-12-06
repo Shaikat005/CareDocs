@@ -210,6 +210,131 @@ def test_same_invoice_number_with_different_suppliers_stays_separate() -> None:
     assert [span.supplier_name for span in spans] == ["Northwind", "Contoso"]
 
 
+def test_continuation_page_keeps_line_items_without_a_repeated_header() -> None:
+    header = "\n".join(
+        [
+            "Invoice number: EV-0300",
+            "Supplier: Northwind Traders",
+            "Description Qty Unit price Amount",
+            "Continued on next page",
+        ]
+    )
+    body = "\n".join(
+        [
+            "Invoice number: EV-0300",
+            "Supplier: Northwind Traders",
+            "Service item 1 1 10.00 10.00",
+            "Service item 2 1 11.00 11.00",
+            "Subtotal: 21.00",
+            "Total: 21.00",
+        ]
+    )
+    draft = extract_labeled(
+        group_segments([_model("page:1", header), _model("page:2", body)])[0]
+    )
+    assert [item.description for item in draft.line_items or []] == [
+        "Service item 1",
+        "Service item 2",
+    ]
+
+
+def test_a_repeated_header_does_not_duplicate_line_items() -> None:
+    first = "\n".join(
+        [
+            "Invoice number: EV-1",
+            "Supplier: Northwind Traders",
+            "Description Qty Unit price Amount",
+            "Cable 1 10.00 10.00",
+            "Continued on next page",
+        ]
+    )
+    second = "\n".join(
+        [
+            "Invoice number: EV-1",
+            "Supplier: Northwind Traders",
+            "Description Qty Unit price Amount",
+            "Cable 1 10.00 10.00",
+            "Total: 10.00",
+        ]
+    )
+    spans = group_segments([_model("page:1", first), _model("page:2", second)])
+    assert len(spans) == 1
+    draft = extract_labeled(spans[0])
+    assert [item.description for item in draft.line_items or []] == ["Cable"]
+
+
+def test_a_different_table_layout_is_not_read_with_the_previous_schema() -> None:
+    first = "\n".join(
+        [
+            "Invoice number: EV-1",
+            "Supplier: Northwind Traders",
+            "Description Qty Unit price Amount",
+            "Cable 1 10.00 10.00",
+        ]
+    )
+    second = "\n".join(
+        [
+            "Description Qty Discount Amount",
+            "Cable 2 10.00 1.00 19.00",
+            "Total: 19.00",
+        ]
+    )
+    draft = extract_labeled(
+        group_segments([_model("page:1", first), _model("page:2", second)])[0]
+    )
+    assert [item.description for item in draft.line_items or []] == ["Cable"]
+    assert draft.line_items[0].quantity == Decimal("1")
+
+
+def test_a_missing_quantity_is_not_invented() -> None:
+    text = "\n".join(
+        [
+            "Invoice number: EV-1",
+            "Supplier: Northwind Traders",
+            "Description Qty Unit price Amount",
+            "Cable 10.00",
+            "Total: 10.00",
+        ]
+    )
+    draft = extract_labeled(group_segments([_model("page:1", text)])[0])
+    assert draft.line_items in (None, [])
+
+
+def test_narrative_money_stays_an_invoice_without_an_invented_number() -> None:
+    text = (
+        "Please pay Harbor Desk Co 440.00 USD for 4 chairs supplied by "
+        "Northwind Traders on 2026-03-03. Reference A-19."
+    )
+    draft = extract_labeled(group_segments([_model("page:1", text)])[0])
+    assert draft.document_type == "invoice"
+    assert draft.invoice_number is None
+    pounds = extract_labeled(
+        group_segments(
+            [
+                _model(
+                    "page:1",
+                    "Litware Studio billed Summit Clinics 90 pounds for one visit, reference B-7.",
+                )
+            ]
+        )[0]
+    )
+    assert pounds.document_type == "invoice"
+    assert pounds.invoice_number is None
+    assert draft.method == "deterministic"
+
+    class RecordingProvider:
+        def available(self) -> bool:
+            return True
+
+        def extract(self, context: str) -> InvoiceDraft:
+            assert "440.00" in context
+            return InvoiceDraft(document_type="invoice", invoice_number="A-19", method="llm")
+
+    modeled = _maybe_model(RecordingProvider(), draft, [_model("page:1", text)])
+    assert modeled.method == "llm"
+    assert modeled.invoice_number == "A-19"
+
+
 def test_a_continued_page_with_the_same_identity_stays_together() -> None:
     first = _model("page:1", "Invoice number: INV-7\nSupplier: Northwind\nContinued on next page")
     second = _model("page:2", "Invoice number: INV-7\nSupplier: Northwind\nTotal: 10.00")

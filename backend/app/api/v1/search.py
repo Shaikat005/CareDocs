@@ -14,7 +14,12 @@ from app.core.exceptions import AppError
 from app.db.session import get_db
 from app.models.reconciliation import DocumentChunk
 from app.models.records import DocumentSegment, User
-from app.search.embeddings import EmbeddingUnavailable, embed_texts, embedding_space_id
+from app.search.embeddings import (
+    EmbeddingUnavailable,
+    count_tokens,
+    embed_texts,
+    embedding_space_id,
+)
 from app.search.keyword import search_keywords
 from app.services.auth import get_current_user, require_csrf
 from app.services.documents import owned_document
@@ -93,7 +98,9 @@ def index_document(
         .where(DocumentSegment.document_id == document.id)
         .order_by(DocumentSegment.sequence)
     )
-    chunks = [_chunk(segment.segment_key, segment.text or "") for segment in segments]
+    chunks: list[tuple[str, str]] = []
+    for segment in segments:
+        chunks.extend(_chunks(settings, segment.segment_key, segment.text or ""))
     chunks = [item for item in chunks if item[1].strip()]
     vectors: list[list[float] | None] = [None] * len(chunks)
     try:
@@ -132,13 +139,21 @@ def _semantic(
     rows = session.execute(
         text(
             """
-            SELECT c.document_id, d.original_filename AS filename, c.chunk_text
-            FROM document_chunks c
-            JOIN documents d ON d.id = c.document_id
-            WHERE c.owner_id = :owner_id
-              AND c.embedding IS NOT NULL
-              AND c.model_name = :model_name
-            ORDER BY c.embedding <=> CAST(:vector AS vector)
+            SELECT document_id, filename, chunk_text
+            FROM (
+                SELECT DISTINCT ON (c.document_id)
+                       c.document_id,
+                       d.original_filename AS filename,
+                       c.chunk_text,
+                       c.embedding <=> CAST(:vector AS vector) AS distance
+                FROM document_chunks c
+                JOIN documents d ON d.id = c.document_id
+                WHERE c.owner_id = :owner_id
+                  AND c.embedding IS NOT NULL
+                  AND c.model_name = :model_name
+                ORDER BY c.document_id, distance
+            ) best
+            ORDER BY distance
             LIMIT :limit
             """
         ),
@@ -180,8 +195,29 @@ def _fuse(keyword: list[SearchHit], semantic: list[SearchHit], limit: int) -> li
     return hits
 
 
-def _chunk(segment_key: str, text_value: str) -> tuple[str, str]:
-    words = text_value.split()
-    if len(words) <= 180:
-        return segment_key, text_value
-    return segment_key, " ".join(words[:180])
+CHUNK_TOKEN_BUDGET = 200
+
+
+def _chunks(settings: Settings, segment_key: str, text_value: str) -> list[tuple[str, str]]:
+    """Split a page into MiniLM-sized pieces. The model truncates at 256 tokens."""
+    lines = [line.strip() for line in text_value.splitlines() if line.strip()]
+    if not lines:
+        return []
+    if len(text_value.split()) <= CHUNK_TOKEN_BUDGET:
+        return [(f"{segment_key}#0", text_value.strip())]
+    pieces: list[str] = []
+    current: list[str] = []
+    current_tokens = 0
+    for line in lines:
+        count = count_tokens(settings, line)
+        if count is None:
+            count = max(1, len(line.split()))
+        if current and current_tokens + count > CHUNK_TOKEN_BUDGET:
+            pieces.append("\n".join(current))
+            current = []
+            current_tokens = 0
+        current.append(line)
+        current_tokens += count
+    if current:
+        pieces.append("\n".join(current))
+    return [(f"{segment_key}#{index}", piece) for index, piece in enumerate(pieces)]

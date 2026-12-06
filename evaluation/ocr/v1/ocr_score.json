@@ -1,0 +1,85 @@
+{
+  "engine": "tesseract 5.3.0 inside caredocs-worker-1",
+  "documents": 9,
+  "character_error_rate": 0.13178294573643412,
+  "word_error_rate": 0.35443037974683544,
+  "characters": 516,
+  "words": 79,
+  "identifier_accuracy": 0.8888888888888888,
+  "identifier_support": [
+    8,
+    9
+  ],
+  "amount_accuracy": 0.8888888888888888,
+  "amount_support": [
+    8,
+    9
+  ],
+  "normalization": "casefold and collapsed whitespace",
+  "files": [
+    {
+      "filename": "SCAN_001.png",
+      "kind": "clear",
+      "cer": 0.0,
+      "identifier_found": true,
+      "amount_found": true
+    },
+    {
+      "filename": "SCAN_002.png",
+      "kind": "clear",
+      "cer": 0.0,
+      "identifier_found": true,
+      "amount_found": true
+    },
+    {
+      "filename": "SCAN_003.png",
+      "kind": "rotated",
+      "cer": 1.0408163265306123,
+      "identifier_found": false,
+      "amount_found": false
+    },
+    {
+      "filename": "SCAN_004.png",
+      "kind": "blurry",
+      "cer": 0.0,
+      "identifier_found": true,
+      "amount_found": true
+    },
+    {
+      "filename": "SCAN_005.png",
+      "kind": "noisy",
+      "cer": 0.3469387755102041,
+      "identifier_found": true,
+      "amount_found": true
+    },
+    {
+      "filename": "SCAN_006.png",
+      "kind": "low_contrast",
+      "cer": 0.0,
+      "identifier_found": true,
+      "amount_found": true
+    },
+    {
+      "filename": "SCAN_007.png",
+      "kind": "small_font",
+      "cer": 0.0,
+      "identifier_found": true,
+      "amount_found": true
+    },
+    {
+      "filename": "SCAN_008.png",
+      "kind": "clear",
+      "cer": 0.0,
+      "identifier_found": true,
+      "amount_found": true
+    },
+    {
+      "filename": "SCAN_009.png",
+      "kind": "clear",
+      "cer": 0.0,
+      "identifier_found": true,
+      "amount_found": true
+    }
+  ],
+  "invoice_extraction": "not measured here; this file is OCR text only"
+}

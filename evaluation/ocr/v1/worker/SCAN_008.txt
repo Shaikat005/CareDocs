@@ -1,0 +1,6 @@
+INVOICE
+
+Invoice number: SCN-1008
+Total: 120.00 USD
+
+Page 1 of 2
