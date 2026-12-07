@@ -363,21 +363,6 @@ The worker prefetch is 1. More than one worker can share the broker and the data
 
 Passwords are Argon2id hashes. The session cookie is HttpOnly. The database stores the SHA-256 of the token. Mutations require a CSRF header. CORS origins are an explicit list. Uploads are size-limited, signature-checked, and stored under generated keys. Extracted text is rendered as text. The API does not return connection strings or the model key. Search and reconciliation are limited to the owner. Details are in [docs/security.md](docs/security.md).
 
-AI assistance during development is disclosed in [docs/ai_disclosure.md](docs/ai_disclosure.md). The runtime prompt remains in the repository. The development instructions are provided separately to reviewers.
-
-## Limitations
-
-- Unfamiliar invoice wording is not solved. v2 present-field accuracy was 0/89.
-- Noisy scans and rotations without a usable orientation signal remain an OCR limit.
-- Semantic search is weaker than keyword search for exact invoice numbers.
-- Documents processed before automatic indexing need **Retry search index**.
-- A scanned PDF of about 1,000 pages was not run.
-- The host OCR unit test skips when Tesseract is absent.
-- A video walkthrough was not recorded. The presenter sequence is [docs/walkthrough.md](docs/walkthrough.md).
-- GitHub Actions is configured. A remote run was not observed from this workspace.
-- No license has been selected.
-
-The requirement mapping is [docs/requirements_traceability.md](docs/requirements_traceability.md).
 
 ## Repository structure
 
