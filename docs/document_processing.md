@@ -1,8 +1,6 @@
 # Document processing
 
-This stage reads uploaded files into a versioned text-and-table representation. It does not extract invoice fields, validate totals, reconcile documents, or build a search index.
-
-A document that finishes this stage is `PARSED`, or `NEEDS_REVIEW` when some segments failed and others succeeded. `COMPLETED` stays reserved for the later pipeline.
+Parsing reads an uploaded file into text and tables. Invoice extraction, validation, and search indexing run after this stage. A document that finishes parsing is `PARSED`, or `NEEDS_REVIEW` when some segments failed and others succeeded. `VALIDATED` means the financial checks finished. `COMPLETED` remains in the state machine and is not the status written by the current indexer.
 
 ## Supported formats
 

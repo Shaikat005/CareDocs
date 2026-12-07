@@ -20,6 +20,8 @@ test-results/
 blob-report/
 playwright/.auth/
 *.local
+*.log
+logs/
 
 .idea/
 .vscode/

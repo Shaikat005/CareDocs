@@ -1,6 +1,6 @@
 # Evaluation
 
-Measured results live in the files below. This page used to say the directory was empty. That sentence is out of date. The score files are the record. Do not replace them with a later summary.
+Measured results live in the files below. Do not replace an earlier score file with a later summary.
 
 ## Current measurements
 

@@ -1,5 +1,7 @@
 # CareDocs evaluation report
 
+This report records the evaluation run after commit `8e8060b`. Later measurements are summarized in `evaluation/README.md`. The numbers in this file were not replaced.
+
 Revision under test: work after `8e8060bd603c349939521eb8f7920c33e791176c`. Database migration head remains `0005_deferral`. Dataset `heldout-2026-12-06`, seed `20261206`, 66 documents.
 
 Hardware for the parser benchmark: 11th Gen Intel Core i5-1135G7, 8 CPUs, 15522736 kB RAM. Host `tesseract` was not on `PATH`. The Docker worker image from the earlier rebuild includes Tesseract 5.3.0. Embeddings: FastEmbed, `sentence-transformers/all-MiniLM-L6-v2`, 384 dimensions, finite vectors. The space id was `fastembed:sentence-transformers/all-MiniLM-L6-v2:unverified` because `EMBEDDING_CACHE_DIR` was empty.
