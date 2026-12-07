@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.domain.lifecycle import DocumentStatus
+from app.models.reconciliation import DocumentChunk
 from app.models.records import Document, DocumentSegment, ProcessingAttempt, ProcessingJob
 from app.schemas.documents import (
     AttemptResponse,
@@ -22,6 +23,27 @@ from app.schemas.documents import (
 
 _QUEUED = {DocumentStatus.UPLOADED.value, DocumentStatus.QUEUED.value}
 _PROCESSING = {DocumentStatus.PROCESSING.value}
+_INDEX_READY = {
+    DocumentStatus.VALIDATED.value,
+    DocumentStatus.NEEDS_REVIEW.value,
+    DocumentStatus.COMPLETED.value,
+}
+
+
+def _search_index(session: Session, document: Document) -> tuple[str, int, int]:
+    row = session.execute(
+        select(
+            func.count(DocumentChunk.id),
+            func.count(DocumentChunk.embedding),
+        ).where(DocumentChunk.document_id == document.id)
+    ).one()
+    chunk_count = int(row[0])
+    embedding_count = int(row[1])
+    if embedding_count > 0:
+        return "ready", chunk_count, embedding_count
+    if document.status in _INDEX_READY or chunk_count > 0:
+        return "failed", chunk_count, embedding_count
+    return "pending", chunk_count, embedding_count
 
 
 def summary_for(session: Session, document: Document) -> DocumentSummary:
@@ -32,6 +54,7 @@ def summary_for(session: Session, document: Document) -> DocumentSummary:
         progress = job.progress
         if job.started_at and job.finished_at:
             duration = (job.finished_at - job.started_at).total_seconds()
+    index_status, chunk_count, embedding_count = _search_index(session, document)
     return DocumentSummary(
         id=document.id,
         filename=document.original_filename,
@@ -52,6 +75,9 @@ def summary_for(session: Session, document: Document) -> DocumentSummary:
         created_at=document.created_at,
         parsed_at=document.parsed_at,
         duration_seconds=duration,
+        search_index_status=index_status,
+        search_chunks=chunk_count,
+        search_embeddings=embedding_count,
     )
 
 

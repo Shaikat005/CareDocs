@@ -27,7 +27,7 @@ Financial documents arrive as digital PDFs, scans, images, and spreadsheets. Rea
 
 ## Architecture
 
-CareDocs is a modular monolith. FastAPI serves HTTP. Celery workers perform slow work. Redis transports task messages. PostgreSQL is the system of record, including future vector search through pgvector. Original files live on a filesystem volume, not in the database.
+CareDocs is a modular monolith. FastAPI serves HTTP. Celery workers parse files, extract invoices, and write search embeddings. Redis transports task messages. PostgreSQL with pgvector is the system of record. Original files live on a filesystem volume, not in the database.
 
 ```mermaid
 flowchart LR
@@ -35,9 +35,11 @@ flowchart LR
   api --> postgres[(PostgreSQL + pgvector)]
   api --> storage[File storage]
   api --> redis[(Redis)]
-  redis --> worker[Celery worker]
+  redis --> worker[Celery worker and beat]
   worker --> postgres
   worker --> storage
+  worker --> embeddings[FastEmbed MiniLM]
+  worker --> groq[Groq when a draft is incomplete]
 ```
 
 The browser calls `/api/v1`. In Docker, nginx serves the frontend and proxies `/api` to FastAPI. The API writes durable job rows before publishing a Redis message. The worker updates those rows. See `docs/architecture.md`.
@@ -68,14 +70,16 @@ Working now:
 - Keyword search, plus semantic and hybrid search through FastEmbed and ONNX Runtime. The model is `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions). PyTorch is not required.
 - A Groq adapter for `openai/gpt-oss-120b`. It stays on the free-tier settings in `.env`. Paid fallback is off and the spend cap is zero.
 
-Measured on 6 December 2026, and not assumed:
+Measured, and not assumed:
 
-- Backend `pytest tests` on isolated database `caredocs_test`: 103 passed, 1 skipped, exit 0. Coverage 74%.
-- Frontend Vitest: 4 passed, exit 0.
-- Held-out deterministic extraction is in `evaluation/heldout/v1/deterministic_score.json`. Digital present-field accuracy was 120/120. Overall present-field accuracy, including four narrative invoices the deterministic parser missed, was 464/493.
-- The v1 scores above are the original baseline and were not overwritten. A later continuation-page fix recovered the 24 missed line items on that same set (`evaluation/regression/deterministic_after_continuation.json`, line-item F1 1.0 on 104 lines). That file is a regression, not a replacement baseline.
-- An unfamiliar v2 set, `heldout-v2-2026-12-06`, scored 0/89 present fields. Its labels use different wording from v1. The pipeline was not changed after that score.
-- The earlier Groq HTTP 403 was Cloudflare error 1010 on a request with no user agent. With a user agent, the models endpoint returned 200 from the host and from the worker. One synthetic chat completion returned method `llm`. Paid fallback stays off.
+- On 7 December 2026, `TEST_POSTGRES_PORT=5434 TEST_REDIS_URL=redis://127.0.0.1:6380/1 uv run pytest -q` exited 0: 109 passed, 1 skipped, coverage 73% (4,787 statements, 1,064 missed). The skip is `tests/unit/test_processing.py` because Tesseract is not installed on the host. The worker image installs it.
+- `uv run ruff check .` and `uv run mypy app` exited 0.
+- Frontend ESLint, `tsc -b`, and Vitest (7 tests) passed. The production build is `npm run build`.
+- Held-out deterministic extraction is in `evaluation/heldout/v1/deterministic_score.json`. Present-field accuracy was 464/493. Complete-record accuracy was 63/75. Line-item F1 was 0.870 (80 true positives, 0 false positives, 24 false negatives). Four invoices were missed.
+- The v1 scores above are the original baseline and were not overwritten. A later continuation-page regression on that same set is `evaluation/regression/deterministic_after_continuation.json`: line-item F1 1.0 on 104 lines, present-field accuracy still 464/493, and 4 invoices still missed. That file is not a replacement baseline.
+- An unfamiliar v2 set, `heldout-v2-2026-12-06`, scored 0/89 present fields, 1/14 complete records, and line-item F1 was null (0 true positives, 28 false negatives). The pipeline was not changed to chase that score.
+- Keyword retrieval Recall@5 on the v1 queries was 0.939. Semantic Recall@5 was 0.285. Hybrid Recall@5 was 0.939. Exact invoice identifiers remain a keyword task.
+- The earlier Groq HTTP 403 was Cloudflare error 1010 on a request with no user agent. With a user agent, the models endpoint returned 200 from the host and from the worker. Paid fallback stays off.
 
 `PARSED` means the file was read. `VALIDATED` means financial checks finished. Neither status means a model ran. A file hash is not duplicate-invoice detection.
 
@@ -188,16 +192,19 @@ npm run test:e2e
 
 The Playwright smoke test starts Vite unless `PLAYWRIGHT_BASE_URL` is already set. Set `PLAYWRIGHT_EXECUTABLE` to a local Chrome binary when the Playwright browser download is not installed. The interface supports light, dark, and system themes, and shows a short welcome once per browsing session.
 
-Screenshots from the running application, using a disposable account with no uploaded documents:
+Screenshots from the running application. The account address in the header was replaced with “Synthetic account” before each capture. The documents are the synthetic demo pack.
 
 ![Welcome](docs/ui/welcome.png)
 ![Sign in](docs/ui/login.png)
 ![Overview in light mode](docs/ui/dashboard-light.png)
 ![Overview in dark mode](docs/ui/dashboard-dark.png)
+![Documents](docs/ui/documents.png)
+![Spreadsheet invoice review](docs/ui/document.png)
 ![Search](docs/ui/search.png)
-![Document inspection for a CSV](docs/ui/document.png)
+![Hybrid search](docs/ui/search-hybrid.png)
 ![Review](docs/ui/review.png)
 ![Reconciliation](docs/ui/reconciliation.png)
+![Analytics](docs/ui/analytics.png)
 ![Overview on a narrow screen](docs/ui/mobile-overview.png)
 
 Infrastructure diagnostic, with the stack running:
@@ -230,7 +237,11 @@ Interactive documentation is at `/docs`. The foundation routes are:
 | GET | `/api/v1/documents/{id}/content` | A page of extracted segments |
 | GET | `/api/v1/documents/{id}/history` | Attempts |
 | GET | `/api/v1/documents/{id}/file` | Original bytes |
-| POST | `/api/v1/documents/{id}/retry` | Requeue a failed parse |
+| GET | `/api/v1/documents/{id}/invoices` | Current invoices, evidence, findings, and corrections |
+| POST | `/api/v1/documents/{id}/retry` | Requeue a failed or review parse |
+| POST | `/api/v1/documents/{id}/index` | Rebuild the search index for that document |
+| POST | `/api/v1/search` | Keyword, semantic, or hybrid search for the signed-in owner |
+| POST | `/api/v1/reconciliation` | Compare two owned documents |
 | GET | `/openapi.json` | OpenAPI schema |
 
 Document routes require the session cookie. Upload, logout, and retry also require `X-CSRF-Token`. Readiness returns HTTP 503 when a dependency is down. Responses include `X-Request-ID`. There is no endpoint that runs an arbitrary background task.
@@ -255,16 +266,15 @@ Sessions, owner checks, and file handling are described in `docs/security.md`. T
 
 ## Known limitations
 
-- Invoice extraction, validation, reconciliation, and search are not built.
-- Host machines without Tesseract skip OCR tests. The worker image installs Tesseract and English language data.
-- A 1,000-page scanned OCR benchmark was not run. The digital benchmark does not stand in for it.
-- Readiness proves connectivity, not throughput.
-- Celery delivery is at-least-once. It is not exactly-once. Run beat on one worker.
-- The local filesystem storage is for development and demonstration.
-- The development database password is the documented default.
-- GitHub Actions is configured in this repository. A remote run has not been verified here.
-- No license has been selected.
+- Unfamiliar invoice wording is not solved. v2 present-field accuracy was 0/89. The deterministic labels and the optional Groq fallback were not retuned against that set.
+- Rotated scans that do not carry EXIF orientation are a remaining OCR limit. The measured rotated cases that the worker corrected are described in `docs/requirements_traceability.md`.
+- Semantic search does not beat keyword search for exact invoice identifiers. v1 semantic Recall@5 was 0.285.
+- Documents processed before automatic indexing have no embeddings until **Retry search index** is used on the document page. New extractions index themselves.
+- A 1,000-page scanned OCR run was not executed. The digital parser timing in `evaluation/processing_benchmark.md` is not full application throughput, and `DOC_018` was not repeated as a separate live Celery process in the publication pass.
+- Host machines without Tesseract skip one OCR unit test. The worker image installs Tesseract and English language data.
+- Readiness proves connectivity, not throughput. Celery delivery is at-least-once. Run beat on one worker.
+- The local filesystem storage and the development database password are for this interview environment.
+- GitHub Actions is configured. A remote run has not been verified from this workspace.
+- No license has been selected. A recorded video walkthrough was not produced. The spoken script is `docs/walkthrough.md`.
 
-## Planned functionality
-
-Structured extraction with evidence, financial checks, cross-document comparison, corrections, keyword and semantic search, and a labeled extraction evaluation. The mapping from requirements to modules is `docs/requirements_traceability.md`.
+The mapping from requirements to modules is `docs/requirements_traceability.md`. Architecture is `docs/architecture.md`. The schema is `docs/database_schema.md`. Security is `docs/security.md`. AI assistance is `docs/ai_disclosure.md`.

@@ -12,12 +12,27 @@ The browser application keeps its colors in semantic tokens in `frontend/src/ind
 | --- | --- |
 | React application | Sign-in, upload, document list, inspection, and system status |
 | FastAPI | HTTP, authentication, upload, and OpenAPI |
-| PostgreSQL | Users, documents, segments, job history, and the dispatch outbox |
+| PostgreSQL | Users, documents, segments, invoices, validation, reconciliation, chunks, and the dispatch outbox |
 | Redis | Task transport only |
-| Celery worker | Document parsing, OCR, and the diagnostic task. Beat republishes pending dispatches. |
+| Celery worker | Parsing, OCR, invoice extraction, validation, and search indexing. Beat republishes pending dispatches. |
 | File storage | Original bytes |
+| FastEmbed | Local MiniLM embeddings for semantic and hybrid search. No PyTorch runtime. |
+| Groq | Optional extraction when a deterministic draft is incomplete and external content is enabled. |
 
-FastAPI does not run OCR on the request thread. Parsing is the Celery task `caredocs.documents.parse`. The diagnostic task remains and does not read a document. Invoice extraction, validation, reconciliation, and search indexing are not tasks yet.
+FastAPI does not run OCR or embeddings on the request thread. Parsing is `caredocs.documents.parse`. Extraction is `caredocs.documents.extract`. When that job reaches `VALIDATED` or `NEEDS_REVIEW`, the worker writes `document_chunks` with MiniLM vectors. The manual route `POST /api/v1/documents/{id}/index` uses the same function. A missing model stores the text and marks the index failed. The diagnostic task remains and does not read a document.
+
+```mermaid
+flowchart LR
+  browser[React application] --> api[FastAPI]
+  api --> postgres[(PostgreSQL + pgvector)]
+  api --> storage[File storage]
+  api --> redis[(Redis)]
+  redis --> worker[Celery worker and beat]
+  worker --> postgres
+  worker --> storage
+  worker --> embeddings[FastEmbed MiniLM]
+  worker --> groq[Groq when a draft is incomplete]
+```
 
 ## Communication
 
@@ -68,7 +83,7 @@ PostgreSQL is authoritative for status. Redis can lose a message without erasing
 
 Document status and job status are different.
 
-Document status moves through `UPLOADED`, `QUEUED`, `PROCESSING`, and then `PARSED` when raw parsing succeeds. `NEEDS_REVIEW` is used when some segments failed. Later stages remain `EXTRACTING`, `VALIDATING`, and `INDEXING`, ending at `COMPLETED`. `FAILED` and `NEEDS_REVIEW` can return to `QUEUED` for a retry. `COMPLETED` is still unused by this stage and stays terminal.
+Document status moves through `UPLOADED`, `QUEUED`, `PROCESSING`, and then `PARSED` when raw parsing succeeds. Extraction then uses `EXTRACTING`, `VALIDATING`, and `VALIDATED` or `NEEDS_REVIEW`. `DEFERRED_QUOTA` waits for a later attempt. `FAILED` and `NEEDS_REVIEW` can return to `QUEUED` for a retry. `INDEXING` and `COMPLETED` remain in the state machine. The current indexer does not move the document into those two statuses. It records chunks and reports `search_index_status` as `pending`, `ready`, or `failed` on the document payload.
 
 A job attempt is `QUEUED`, `RUNNING`, `SUCCEEDED`, or `FAILED`. A failed job can be queued again. A new attempt row is added. History is not overwritten.
 
@@ -100,4 +115,4 @@ The design can host more than one worker against the same broker and database. P
 
 ## What is intentionally absent
 
-There is no Kubernetes, no service mesh, no agent framework, and no chat endpoint. Authentication is a session cookie for document ownership. There is no SSO and no role hierarchy. LLM extraction is not wired up. Empty `LLM_*` settings do not mean extraction works.
+There is no Kubernetes, no service mesh, no agent framework, and no chat endpoint. Authentication is a session cookie for document ownership. There is no SSO and no role hierarchy. Groq runs only when extraction is enabled, a key is configured, external document content is allowed, and the deterministic draft is incomplete. Empty `LLM_*` settings leave that path off. Paid fallback stays off.

@@ -66,6 +66,16 @@ export async function retryDocument(id: string) {
   return response.data
 }
 
+export async function indexDocument(id: string) {
+  const response = await sendJson<{
+    chunks: number
+    embeddings: number
+    status: string
+    detail: string | null
+  }>(`/api/v1/documents/${id}/index`, "POST")
+  return response.data
+}
+
 export async function fetchPreview(id: string) {
   const response = await fetch(`/api/v1/documents/${id}/file?inline=true`, {
     credentials: "include",

@@ -169,6 +169,22 @@ def test_upload_parses_a_pdf_and_hides_it_from_other_users(
     assert invoice_count == 1
     reviewed = api_client.get(f"/api/v1/documents/{document_id}")
     assert reviewed.json()["status"] == "NEEDS_REVIEW"
+    assert reviewed.json()["search_index_status"] == "ready"
+    assert reviewed.json()["search_embeddings"] >= 1
+    semantic = api_client.post(
+        "/api/v1/search",
+        headers={"X-CSRF-Token": csrf},
+        json={"query": "invoice total", "mode": "semantic"},
+    )
+    assert semantic.status_code == 200
+    assert any(item["document_id"] == str(document_id) for item in semantic.json()["hits"])
+    hybrid = api_client.post(
+        "/api/v1/search",
+        headers={"X-CSRF-Token": csrf},
+        json={"query": "INV-42", "mode": "hybrid"},
+    )
+    assert hybrid.status_code == 200
+    assert any(item["document_id"] == str(document_id) for item in hybrid.json()["hits"])
 
     other_client = TestClient(create_app())
     _login(other_client, other)

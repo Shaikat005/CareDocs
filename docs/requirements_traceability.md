@@ -67,7 +67,7 @@ Assignment requirements are separate from extra engineering work. Extra work is 
 | Extracted text and source references | `document_segments` | Upload test reads `INV-42` back from content. Tables are stored by the parsers. | Implemented | Assignment |
 | Invoices, validation, corrections, embeddings, reconciliation | `0004_search` | The integration fixture upgraded and downgraded through `0004_search` on `caredocs_test`. `document_chunks.embedding` is a nullable 384-dimension vector. No embedding row was written. | Partial | Assignment |
 | Processing history | `processing_attempts` | Migration and failure tests. History API is implemented. | Implemented | Assignment |
-| Keyword and semantic search | `POST /api/v1/search` | Keyword search returned `INV-9` for the owner and omitted another owner's document. FastEmbed 0.7.4 with ONNX Runtime 1.32.0 embedded `sentence-transformers/all-MiniLM-L6-v2` as 384-dimension normalized vectors. Semantic and hybrid search then returned the owner's networking document and omitted it for another user. | Implemented | Assignment |
+| Keyword and semantic search | `POST /api/v1/search` and `app.services.indexing` | Keyword search returned `INV-9` for the owner and omitted another owner's document. The upload integration test then extracted `invoice.pdf`, stored embeddings without a separate index call, and semantic and hybrid search both returned that document. An older FastEmbed check used ONNX Runtime with `sentence-transformers/all-MiniLM-L6-v2` at 384 dimensions. v1 semantic Recall@5 was 0.285. | Implemented | Assignment |
 
 ## Frontend
 
@@ -76,7 +76,7 @@ Assignment requirements are separate from extra engineering work. Extra work is 
 | Enterprise shell, branding, responsive navigation | `frontend/src/components/layout` | Vitest. Playwright against the new routes is still required. | Implemented | Assignment |
 | Live system status and account document counts | `OverviewPage`, health routes, `GET /documents/stats` | Vitest with a mocked API, including a signed-in stats response | Implemented | Assignment |
 | Upload, document list, inspection, retry | `UploadPage`, `DocumentsPage`, `DocumentDetailPage` | Playwright on `http://127.0.0.1:8080` opened `invoice.pdf`, confirmed canvas ink, and uploaded a CSV. The retry control was not clicked. | Partial | Assignment |
-| Review, search, reconciliation | `ReviewPage`, `SearchPage`, `ReconciliationPage` | Routes are linked from the shell. Vitest still passes. Playwright has not opened the new pages. | Partial | Assignment |
+| Review, search, reconciliation | `ReviewPage`, `SearchPage`, `ReconciliationPage` | `frontend/tests/e2e/release.spec.ts` signed in with a disposable account, corrected a tax value, compared DOC_001 with DOC_011 and DOC_012, and ran keyword search. Semantic and hybrid modes were submitted in that browser run. The upload integration test is the retrieval assertion. | Implemented | Assignment |
 
 ## Platform
 
@@ -94,7 +94,7 @@ Assignment requirements are separate from extra engineering work. Extra work is 
 | CI workflow | `.github/workflows/ci.yml` | Not executed on GitHub from this workspace. The workflow installs Tesseract. | Partial | Assignment |
 | Parser regression fixtures | `backend/tests` and `evaluation/heldout` | Synthetic unit fixtures plus held-out set `heldout-2026-12-06`, seed 20261206, 66 documents | Implemented | Assignment |
 | README, architecture, schema, security, disclosure, evaluation | `README.md`, `docs/`, `evaluation/` | Updated for this stage | Implemented | Assignment |
-| Recorded walkthrough | — | Not recorded | Planned | Assignment |
+| Recorded walkthrough | `docs/walkthrough.md` | The script is written. No video file was recorded. | Partial | Assignment |
 
 ## Manual QA defect resolution
 

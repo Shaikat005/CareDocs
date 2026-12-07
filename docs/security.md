@@ -46,3 +46,4 @@ There is no SSO and no role hierarchy. The session is not a general authorizatio
 - OCR and parsers still accept untrusted bytes. They do not execute macros, and they are not a malware scanner.
 - Identical-file detection is a hash inside one account. It is not duplicate-invoice detection.
 - Keyword, semantic, and hybrid search filter by owner and by the FastEmbed model revision. A query does not fall back to another user's vectors or to a different embedding space.
+- After extraction, the worker indexes the owner's segments. `POST /api/v1/documents/{id}/index` repeats that work for the same owner. Another user's document returns 404.

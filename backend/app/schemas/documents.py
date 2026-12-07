@@ -42,6 +42,9 @@ class DocumentSummary(BaseModel):
     created_at: datetime
     parsed_at: datetime | None
     duration_seconds: float | None = None
+    search_index_status: str = "pending"
+    search_chunks: int = 0
+    search_embeddings: int = 0
 
 
 class DocumentPage(BaseModel):

@@ -34,7 +34,7 @@ export function DocumentsPage() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader
         title="Documents"
-        description="Parsed means text and tables were stored. Validated means financial checks finished. Search indexing has not run."
+        description="Parsed means text and tables were stored. Validated means financial checks finished. Search indexing runs after extraction."
       />
       <div
         className="flex flex-wrap gap-2"

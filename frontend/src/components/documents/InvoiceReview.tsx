@@ -47,7 +47,11 @@ function displayValue(
     return value
   }
   const amount = Number(value)
-  if (!Number.isFinite(amount) || currency === null || !/^[A-Z]{3}$/.test(currency)) {
+  if (
+    !Number.isFinite(amount) ||
+    currency === null ||
+    !/^[A-Z]{3}$/.test(currency)
+  ) {
     return value
   }
   return new Intl.NumberFormat("en-US", {

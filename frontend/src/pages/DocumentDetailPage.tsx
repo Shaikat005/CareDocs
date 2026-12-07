@@ -15,6 +15,7 @@ import {
   fetchDocument,
   fetchHistory,
   fetchPreview,
+  indexDocument,
   isActiveStatus,
   retryDocument,
 } from "@/services/documents.ts"
@@ -25,6 +26,7 @@ export function DocumentDetailPage() {
   const [offset, setOffset] = useState(0)
   const [requestedPage, setRequestedPage] = useState<number | null>(null)
   const [retryError, setRetryError] = useState<string | null>(null)
+  const [indexMessage, setIndexMessage] = useState<string | null>(null)
   const document = useQuery({
     queryKey: ["document", documentId],
     queryFn: () => fetchDocument(documentId),
@@ -96,17 +98,47 @@ export function DocumentDetailPage() {
     }
   }
 
+  async function reindex() {
+    setIndexMessage(null)
+    setRetryError(null)
+    try {
+      const outcome = await indexDocument(documentId)
+      setIndexMessage(
+        outcome.detail ??
+          `Search index ${outcome.status}: ${outcome.embeddings} embeddings.`
+      )
+      await queryClient.invalidateQueries({
+        queryKey: ["document", documentId],
+      })
+    } catch (error) {
+      setRetryError(
+        error instanceof ApiError ? error.message : "Search indexing failed."
+      )
+    }
+  }
+
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader
         title={item.filename}
-        description="Parsed text stays separate from structured invoice values. A validated document has not been indexed for search."
+        description="Parsed text stays separate from structured invoice values. Search indexing runs after extraction."
         actions={
-          canRetry ? (
-            <Button type="button" onClick={() => void retry()}>
-              Retry parsing
-            </Button>
-          ) : null
+          <div className="flex flex-wrap gap-2">
+            {item.search_index_status === "failed" ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void reindex()}
+              >
+                Retry search index
+              </Button>
+            ) : null}
+            {canRetry ? (
+              <Button type="button" onClick={() => void retry()}>
+                Retry parsing
+              </Button>
+            ) : null}
+          </div>
         }
       />
       {retryError ? (
@@ -114,9 +146,15 @@ export function DocumentDetailPage() {
           {retryError}
         </p>
       ) : null}
+      {indexMessage ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {indexMessage}
+        </p>
+      ) : null}
       <div className="flex min-w-0 flex-wrap gap-2 text-sm">
         <Badge variant="outline">{item.status}</Badge>
         <Badge variant="secondary">{item.file_format.toUpperCase()}</Badge>
+        <Badge variant="outline">{indexLabel(item.search_index_status)}</Badge>
         {item.status === "FAILED" ? null : (
           <span className="text-muted-foreground">{item.progress}% parsed</span>
         )}
@@ -313,7 +351,10 @@ function SheetTable({
           <thead>
             <tr className="border-b border-border text-xs text-muted-foreground">
               {header.map((cell, cellIndex) => (
-                <th key={`${table.table_id}-h-${cellIndex}`} className="px-3 py-2 font-medium">
+                <th
+                  key={`${table.table_id}-h-${cellIndex}`}
+                  className="px-3 py-2 font-medium"
+                >
                   {(cell ?? "").replaceAll("_", " ")}
                 </th>
               ))}
@@ -322,7 +363,10 @@ function SheetTable({
         ) : null}
         <tbody>
           {rows.map((row, rowIndex) => (
-            <tr key={`${table.table_id}-${rowIndex}`} className="border-b border-border">
+            <tr
+              key={`${table.table_id}-${rowIndex}`}
+              className="border-b border-border"
+            >
               {row.map((cell, cellIndex) => (
                 <td key={`${rowIndex}-${cellIndex}`} className="px-3 py-2">
                   {cell ?? ""}
@@ -334,6 +378,16 @@ function SheetTable({
       </table>
     </div>
   )
+}
+
+function indexLabel(status: string | undefined) {
+  if (status === "ready") {
+    return "Search index ready"
+  }
+  if (status === "failed") {
+    return "Search index failed"
+  }
+  return "Search index pending"
 }
 
 function statusNote(status: string) {

@@ -1,8 +1,8 @@
 # Database schema
 
-PostgreSQL is the system of record. Alembic migrations `0001_initial` and `0002_processing` create the tables below and enable `pgvector`. The application does not call `create_all`. Migration `0002_processing` deletes documents that existed before owners were required. Diagnostic jobs, which have no document, are kept.
+PostgreSQL is the system of record. Alembic revisions `0001_initial` through `0005_deferral` create the tables below and enable `pgvector`. The application does not call `create_all`. Head is `0005_deferral`.
 
-Monetary values are not stored yet. When they are, columns will be `NUMERIC(19, 4)` and Python values will be `Decimal`. Binary floating point will not be used for money.
+Monetary values on invoices are `NUMERIC(19, 4)`. Python values are `Decimal`.
 
 Identifiers are UUIDs. Timestamps are timezone-aware and stored in UTC. `updated_at` is maintained by a database trigger on `documents` and `processing_jobs`.
 
@@ -62,7 +62,7 @@ Constraints: status allow-list, non-negative size, 64-character SHA-256, unique 
 
 ### processing_jobs
 
-One logical background job. `document_id` is nullable because the infrastructure diagnostic has no document. `job_type` is `diagnostic` or `document_processing`. `idempotency_key` is unique. `status` is `QUEUED`, `RUNNING`, `SUCCEEDED`, or `FAILED`. Progress is constrained to 0–100.
+One logical background job. `document_id` is nullable because the infrastructure diagnostic has no document. `job_type` is `diagnostic`, `document_processing`, or `document_extraction`. `idempotency_key` is unique. `status` is `QUEUED`, `RUNNING`, `SUCCEEDED`, or `FAILED`. Progress is constrained to 0–100.
 
 Deleting a document deletes its jobs.
 
@@ -84,35 +84,30 @@ One row per document job that still needs a Redis publish. Status is `PENDING` o
 
 `documents` also stores `file_format`, sheet and row counts, `warning_count`, `duplicate_of_id`, `processor_version`, `error_code`, and `parsed_at`. `duplicate_of_id` means the same bytes were uploaded again by the same owner. It is not a duplicate invoice.
 
-## Planned tables
+## Invoice, validation, and search tables
 
-These tables are not migrated. They will be added when their write paths exist.
-
-| Table | Purpose |
-| --- | --- |
-| invoices | More than one invoice per document |
-| invoice_line_items | Lines belonging to one invoice |
-| extraction_provenance | Model, prompt version, source span, and confidence for a field |
-| validation_findings | Missing fields, bad numbers, and inconsistent totals |
-| corrections | Original value, corrected value, and who changed it |
-| document_embeddings | pgvector embeddings for semantic search |
-| reconciliation_runs | One comparison between two sources |
-| reconciliation_results | Field-level and record-level discrepancies, including unmatched records |
+These tables are created by migrations `0003_invoices`, `0004_search`, and `0005_deferral`.
 
 ```mermaid
 erDiagram
-  documents ||--o{ document_pages : contains
-  documents ||--o{ invoices : yields
-  invoices ||--|{ invoice_line_items : includes
-  invoices ||--o{ extraction_provenance : explains
-  invoices ||--o{ validation_findings : flags
-  invoices ||--o{ corrections : revises
-  documents ||--o{ document_embeddings : indexes
-  reconciliation_runs ||--|{ reconciliation_results : reports
+  documents ||--o{ extraction_runs : records
+  extraction_runs ||--o{ invoices : produces
+  invoices ||--o{ invoice_line_items : includes
+  invoices ||--o{ invoice_field_evidence : cites
+  invoices ||--o{ invoice_corrections : revises
+  invoices ||--o{ review_decisions : reviews
+  documents ||--o{ validation_runs : checks
+  validation_runs ||--o{ validation_findings : flags
+  documents ||--o{ document_chunks : indexes
+  documents ||--o{ reconciliation_runs : compares
+  reconciliation_runs ||--o{ reconciliation_findings : reports
+  documents ||--o{ extraction_deferrals : delays
 ```
 
-Planned invoice fields keep both the extracted value and any corrected value. Source evidence points at a page, sheet, row, or cell. Provenance records the model and prompt version. None of those columns exist yet.
+`invoices` keeps the current values. `extraction_runs` keeps the run that produced them, including provider, model, prompt version, and token counts. A superseded invoice stays in the table with `superseded_at` set. `invoice_corrections` stores the previous value and the new value. `invoice_line_items` is empty when the source has no lines. `document_chunks.embedding` is a nullable `vector(384)`. Semantic search ignores rows whose `model_name` is not the current FastEmbed space. `reconciliation_runs` compare two documents owned by the same user. `extraction_deferrals` record a quota delay and are not financial findings.
+
+An empty embedding column is not semantic search. Keyword search reads invoices and segments and does not require a chunk.
 
 ## pgvector
 
-The initial migration runs `CREATE EXTENSION IF NOT EXISTS vector`. Migration `0004_search` adds `reconciliation_runs`, `reconciliation_findings`, and `document_chunks`. The embedding column is `vector(384)` and nullable. An empty embedding column is not semantic search.
+The initial migration runs `CREATE EXTENSION IF NOT EXISTS vector`. Migration `0004_search` adds `reconciliation_runs`, `reconciliation_findings`, and `document_chunks`. The embedding column is `vector(384)` and nullable.

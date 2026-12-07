@@ -23,6 +23,8 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     func,
+)
+from sqlalchemy import (
     text as sql_text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -251,13 +253,17 @@ class DocumentSegment(Base):
     row_start: Mapped[int | None] = mapped_column(Integer, nullable=True)
     row_end: Mapped[int | None] = mapped_column(Integer, nullable=True)
     extraction_method: Mapped[str] = mapped_column(String(32), nullable=False)
-    text: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=sql_text("''"))
+    text: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=sql_text("''")
+    )
     tables: Mapped[list[object]] = mapped_column(JSONB, nullable=False, default=list)
     source_references: Mapped[list[object]] = mapped_column(JSONB, nullable=False, default=list)
     ocr_mean_confidence: Mapped[float | None] = mapped_column(Numeric(5, 2), nullable=True)
     warnings: Mapped[list[object]] = mapped_column(JSONB, nullable=False, default=list)
     preprocessing: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    failed: Mapped[bool] = mapped_column(nullable=False, default=False, server_default=sql_text("false"))
+    failed: Mapped[bool] = mapped_column(
+        nullable=False, default=False, server_default=sql_text("false")
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

@@ -17,7 +17,9 @@ export type DocumentSummary = {
   processor_version: string | null
   created_at: string
   parsed_at: string | null
-  duration_seconds: number | null
+  search_index_status?: string
+  search_chunks?: number
+  search_embeddings?: number
 }
 
 export type DocumentStats = {

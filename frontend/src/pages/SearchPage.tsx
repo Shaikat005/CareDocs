@@ -48,7 +48,7 @@ export function SearchPage() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader
         title="Search"
-        description="Keyword search uses PostgreSQL. Semantic and hybrid search need the local embedding model and an indexed document."
+        description="Keyword search uses PostgreSQL. Semantic and hybrid search use the local embedding model after extraction indexes the document. A failed index can be retried from the document page."
       />
       <form
         className="flex flex-col gap-3 sm:flex-row"

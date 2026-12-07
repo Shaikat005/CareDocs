@@ -102,6 +102,13 @@ def run_extraction_job(job_id: uuid.UUID) -> JobResult:
             _move(document, DocumentStatus.EXTRACTING)
         session.commit()
         _extract(session, document)
+        if DocumentStatus(document.status) in {
+            DocumentStatus.VALIDATED,
+            DocumentStatus.NEEDS_REVIEW,
+        }:
+            from app.services.indexing import index_document_chunks
+
+            index_document_chunks(session, document, get_settings())
         repository.mark_succeeded(job, attempt)
         session.commit()
         return JobResult.DONE
@@ -307,9 +314,7 @@ class _QuotaDeferred(Exception):
         super().__init__(message)
 
 
-def _defer_extraction(
-    session: Session, document: Document, fingerprint: str, message: str
-) -> None:
+def _defer_extraction(session: Session, document: Document, fingerprint: str, message: str) -> None:
     run = ExtractionRun(
         document_id=document.id,
         input_fingerprint=fingerprint,

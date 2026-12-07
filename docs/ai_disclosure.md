@@ -27,3 +27,9 @@ CareDocs is an interview project. This file records how AI assistance was used s
 ## How to read the result
 
 Generated code is still code. The useful evidence is the test run, the migration against PostgreSQL, the worker diagnostic, and the browser session, not the fact that an assistant wrote the first draft.
+
+## Later sessions
+
+- 6 December 2026: evaluation, continuation-page line items, Groq user-agent handling, and the interface pass. Prompts: `prompts/development/08_comprehensive_evaluation.md` through `11_ui_ux_enhancement.md`.
+- 7 December 2026: stale spreadsheet extraction was superseded by extractor version `deterministic-2`. Search indexing now runs at the end of a successful extraction job. Prompt: `prompts/development/12_final_release_inspection.md` and `prompts/development/13_final_publication_cleanup.md`.
+- The assistant did not push the repository. No Groq key was printed or committed. v1 and v2 score files were not overwritten.
