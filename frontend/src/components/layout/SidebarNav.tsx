@@ -23,9 +23,10 @@ const items = [
 
 type SidebarNavProps = {
   onNavigate?: () => void
+  collapsed?: boolean
 }
 
-export function SidebarNav({ onNavigate }: SidebarNavProps) {
+export function SidebarNav({ onNavigate, collapsed = false }: SidebarNavProps) {
   return (
     <nav aria-label="Primary" className="flex flex-col gap-1">
       {items.map((item) => (
@@ -33,16 +34,21 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
           key={item.to}
           to={item.to}
           end={item.end}
+          title={collapsed ? item.label : undefined}
           onClick={onNavigate}
           className={({ isActive }) =>
             cn(
-              "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white",
-              isActive && "bg-white/10 text-white"
+              "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+              collapsed && "justify-center px-2",
+              isActive &&
+                "bg-sidebar-accent text-sidebar-foreground shadow-[inset_3px_0_0_var(--sidebar-primary)]"
             )
           }
         >
-          <item.icon className="size-4" aria-hidden="true" />
-          {item.label}
+          <item.icon className="size-4 shrink-0" aria-hidden="true" />
+          <span className={collapsed ? "sr-only" : undefined}>
+            {item.label}
+          </span>
         </NavLink>
       ))}
     </nav>

@@ -48,8 +48,8 @@ export function DocumentsPage() {
             onClick={() => setStatus(filter)}
             className={
               status === filter
-                ? "rounded-md bg-navy px-3 py-1.5 text-sm text-white"
-                : "rounded-md border border-border bg-white px-3 py-1.5 text-sm text-navy"
+                ? "rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground"
+                : "rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground"
             }
           >
             {filter || "All"}
@@ -71,7 +71,7 @@ export function DocumentsPage() {
         />
       ) : null}
       {documents.data && documents.data.items.length > 0 ? (
-        <div className="overflow-x-auto rounded-xl border border-border bg-white">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-border text-muted-foreground">
               <tr>
@@ -91,7 +91,7 @@ export function DocumentsPage() {
                 >
                   <td className="px-4 py-3">
                     <Link
-                      className="font-medium text-navy underline"
+                      className="block max-w-xs truncate font-medium text-foreground underline"
                       to={`/documents/${document.id}`}
                     >
                       {document.filename}

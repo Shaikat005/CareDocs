@@ -145,8 +145,10 @@ function InvoiceCard({
 
   if (invoice.document_type === "non_invoice") {
     return (
-      <article className="rounded-xl border border-border bg-white p-4">
-        <h3 className="text-sm font-semibold text-navy">Not an invoice</h3>
+      <article className="rounded-xl border border-border bg-card p-4">
+        <h3 className="text-sm font-semibold text-foreground">
+          Not an invoice
+        </h3>
         <p className="mt-2 text-sm text-muted-foreground">
           This document was classified as a non-invoice. No invoice fields were
           extracted, and invoice validation was not applied.
@@ -161,9 +163,9 @@ function InvoiceCard({
   }
 
   return (
-    <article className="min-w-0 rounded-xl border border-border bg-white p-4">
+    <article className="min-w-0 rounded-xl border border-border bg-card p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h3 className="text-sm font-semibold text-navy">
+        <h3 className="text-sm font-semibold text-foreground">
           {invoice.document_type.replaceAll("_", " ")} {invoice.sequence}
         </h3>
         <Badge variant="outline">{invoice.review_state}</Badge>
@@ -176,7 +178,7 @@ function InvoiceCard({
         {fields.map(([name, fieldValue]) => (
           <div key={name}>
             <dt className="text-xs text-muted-foreground">{labels[name]}</dt>
-            <dd className="text-sm text-navy">
+            <dd className="text-sm text-foreground">
               {fieldValue ?? "Not present"}
               {name === "invoice_date" && invoice.invoice_date_raw
                 ? ` (source ${invoice.invoice_date_raw})`
@@ -228,7 +230,7 @@ function InvoiceCard({
               {item.page_number !== null ? (
                 <button
                   type="button"
-                  className="ml-2 text-navy underline"
+                  className="ml-2 text-foreground underline"
                   onClick={() => onOpenPage(item.page_number ?? 1)}
                 >
                   Page {item.page_number}
@@ -259,7 +261,7 @@ function InvoiceCard({
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">
           Field
           <select
-            className="rounded-md border border-border bg-white px-2 py-2 text-sm text-navy"
+            className="rounded-md border border-border bg-card px-2 py-2 text-sm text-foreground"
             value={fieldName}
             onChange={(event) =>
               setFieldName(event.target.value as CorrectionField)
@@ -275,7 +277,7 @@ function InvoiceCard({
         <label className="flex flex-1 flex-col gap-1 text-xs text-muted-foreground">
           Corrected value
           <input
-            className="rounded-md border border-border px-2 py-2 text-sm text-navy"
+            className="rounded-md border border-border px-2 py-2 text-sm text-foreground"
             value={value}
             onChange={(event) => setValue(event.target.value)}
           />
@@ -319,7 +321,7 @@ function FindingGroups({ findings }: { findings: ValidationFinding[] }) {
     <div className="mt-3 flex flex-col gap-3">
       {[...groups.entries()].map(([ruleId, items]) => (
         <section key={ruleId}>
-          <h4 className="text-xs font-semibold text-navy">
+          <h4 className="text-xs font-semibold text-foreground">
             {ruleId} · {items.length} finding{items.length === 1 ? "" : "s"}
           </h4>
           <ul className="mt-1 flex flex-col gap-1">

@@ -165,7 +165,10 @@ export function OverviewPage() {
         className="flex flex-col gap-3"
         aria-labelledby="documents-heading"
       >
-        <h2 id="documents-heading" className="text-sm font-semibold text-navy">
+        <h2
+          id="documents-heading"
+          className="text-sm font-semibold text-foreground"
+        >
           Documents
         </h2>
         {user === null ? (
@@ -196,17 +199,20 @@ export function OverviewPage() {
         className="flex flex-col gap-3"
         aria-labelledby="planned-heading"
       >
-        <h2 id="planned-heading" className="text-sm font-semibold text-navy">
+        <h2
+          id="planned-heading"
+          className="text-sm font-semibold text-foreground"
+        >
           Planned for later releases
         </h2>
-        <ul className="divide-y divide-border rounded-xl border border-border bg-white">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
           {planned.map(([name, detail]) => (
             <li
               key={name}
               className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
-                <p className="text-sm font-medium text-navy">{name}</p>
+                <p className="text-sm font-medium text-foreground">{name}</p>
                 <p className="text-sm text-muted-foreground">{detail}</p>
               </div>
               <Badge variant="outline">Unavailable</Badge>
@@ -234,7 +240,7 @@ function DocumentStatistics({ stats }: { stats: DocumentStats }) {
           <Card key={label}>
             <CardHeader>
               <CardDescription>{label}</CardDescription>
-              <CardTitle>{value}</CardTitle>
+              <CardTitle className="metric text-2xl">{value}</CardTitle>
             </CardHeader>
           </Card>
         ))}
@@ -242,18 +248,18 @@ function DocumentStatistics({ stats }: { stats: DocumentStats }) {
       {stats.recent.length === 0 ? (
         <EmptyState
           title="No documents yet"
-          description="Upload a PDF, image, spreadsheet, or CSV. Parsed means the file was read. Invoice extraction is not part of this release."
+          description="Upload a PDF, image, spreadsheet, or CSV. Parsed means the file was read. Extraction and validation continue after that."
           icon={<FileText className="size-5" aria-hidden="true" />}
         />
       ) : (
-        <ul className="divide-y divide-border rounded-xl border border-border bg-white">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
           {stats.recent.map((document) => (
             <li
               key={document.id}
               className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
-                <p className="text-sm font-medium text-navy">
+                <p className="text-sm font-medium text-foreground">
                   {document.filename}
                 </p>
                 <p className="text-sm text-muted-foreground">
@@ -284,7 +290,7 @@ function DependencyList({
           key={name}
           className="flex items-center justify-between gap-3 text-sm"
         >
-          <span className="text-navy">{dependencyLabel(name)}</span>
+          <span className="text-foreground">{dependencyLabel(name)}</span>
           <span className="text-muted-foreground">
             {check.status === "up" ? "Up" : "Down"}
             <span className="sr-only">,</span> {check.latency_ms.toFixed(0)} ms

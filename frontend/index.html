@@ -9,6 +9,18 @@
       content="CareDocs is an AI-powered document intelligence system. Extract. Validate. Reconcile."
     />
     <title>CareDocs — Extract. Validate. Reconcile.</title>
+    <script>
+      try {
+        var theme = localStorage.getItem("caredocs-theme") || "system"
+        var dark =
+          theme === "dark" ||
+          (theme !== "light" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches)
+        if (dark) document.documentElement.classList.add("dark")
+      } catch (error) {
+        /* Storage can be unavailable. The default theme still renders. */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

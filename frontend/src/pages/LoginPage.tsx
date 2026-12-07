@@ -62,15 +62,15 @@ export function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <form
         onSubmit={(event) => void onSubmit(event)}
-        className="w-full max-w-md rounded-xl border border-border bg-white p-6 shadow-sm"
+        className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-sm"
       >
         <div className="mb-6 flex items-center gap-3">
-          <BrandMark className="size-9 text-navy" />
+          <BrandMark className="size-9 text-foreground" />
           <div>
-            <h1 className="text-lg font-semibold text-navy">
+            <h1 className="text-lg font-semibold text-foreground">
               {registering
                 ? "Create a CareDocs account"
                 : "Sign in to CareDocs"}
@@ -81,7 +81,7 @@ export function LoginPage() {
           </div>
         </div>
         <label
-          className="mb-3 block text-sm font-medium text-navy"
+          className="mb-3 block text-sm font-medium text-foreground"
           htmlFor="email"
         >
           Email
@@ -92,11 +92,11 @@ export function LoginPage() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1 h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+            className="mt-1 h-10 w-full rounded-md border border-input bg-card px-3 text-sm"
           />
         </label>
         <label
-          className="mb-4 block text-sm font-medium text-navy"
+          className="mb-4 block text-sm font-medium text-foreground"
           htmlFor="password"
         >
           Password
@@ -108,12 +108,12 @@ export function LoginPage() {
             minLength={8}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mt-1 h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+            className="mt-1 h-10 w-full rounded-md border border-input bg-card px-3 text-sm"
           />
         </label>
         {registering ? (
           <label
-            className="mb-4 block text-sm font-medium text-navy"
+            className="mb-4 block text-sm font-medium text-foreground"
             htmlFor="confirm-password"
           >
             Confirm password
@@ -125,7 +125,7 @@ export function LoginPage() {
               minLength={8}
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
-              className="mt-1 h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+              className="mt-1 h-10 w-full rounded-md border border-input bg-card px-3 text-sm"
             />
           </label>
         ) : null}

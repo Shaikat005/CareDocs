@@ -3,6 +3,12 @@ import { expect, test } from "@playwright/test"
 const email = process.env.CAREDOCS_E2E_EMAIL
 const password = process.env.CAREDOCS_E2E_PASSWORD
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("caredocs-welcome", "seen")
+  })
+})
+
 test.skip(
   !email || !password,
   "Set CAREDOCS_E2E_EMAIL and CAREDOCS_E2E_PASSWORD"

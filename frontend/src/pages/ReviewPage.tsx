@@ -38,14 +38,22 @@ export function ReviewPage() {
           description="Documents move here when validation reports an error."
         />
       ) : null}
-      <ul className="divide-y divide-border rounded-xl border border-border bg-white">
+      <ul className="divide-y divide-border rounded-xl border border-border bg-card">
         {documents.data?.items.map((item) => (
-          <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
+          <li
+            key={item.id}
+            className="flex items-center justify-between gap-3 px-4 py-3"
+          >
             <div>
-              <Link className="text-sm font-medium text-navy underline" to={`/documents/${item.id}`}>
+              <Link
+                className="text-sm font-medium text-foreground underline"
+                to={`/documents/${item.id}`}
+              >
                 {item.filename}
               </Link>
-              <p className="text-xs text-muted-foreground">{item.error_detail ?? "Open the document to correct fields."}</p>
+              <p className="text-xs text-muted-foreground">
+                {item.error_detail ?? "Open the document to correct fields."}
+              </p>
             </div>
             <Badge variant="outline">{item.status}</Badge>
           </li>

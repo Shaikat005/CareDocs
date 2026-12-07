@@ -186,7 +186,19 @@ npm run build
 npm run test:e2e
 ```
 
-The Playwright smoke test starts Vite unless `PLAYWRIGHT_BASE_URL` is already set.
+The Playwright smoke test starts Vite unless `PLAYWRIGHT_BASE_URL` is already set. Set `PLAYWRIGHT_EXECUTABLE` to a local Chrome binary when the Playwright browser download is not installed. The interface supports light, dark, and system themes, and shows a short welcome once per browsing session.
+
+Screenshots from the running application, using a disposable account with no uploaded documents:
+
+![Welcome](docs/ui/welcome.png)
+![Sign in](docs/ui/login.png)
+![Overview in light mode](docs/ui/dashboard-light.png)
+![Overview in dark mode](docs/ui/dashboard-dark.png)
+![Search](docs/ui/search.png)
+![Document inspection for a CSV](docs/ui/document.png)
+![Review](docs/ui/review.png)
+![Reconciliation](docs/ui/reconciliation.png)
+![Overview on a narrow screen](docs/ui/mobile-overview.png)
 
 Infrastructure diagnostic, with the stack running:
 

@@ -2,6 +2,10 @@
 
 CareDocs is a modular monolith with a separate worker process. The processes share a database, a Redis broker, and a file volume. They do not share memory.
 
+## Interface
+
+The browser application keeps its colors in semantic tokens in `frontend/src/index.css`. Light, dark, and system choices are stored locally as `caredocs-theme` and applied from `frontend/index.html` before the first paint. A short welcome overlay runs once per browsing session. Original document previews stay on a light surface so their colors are not inverted with the application theme.
+
 ## Responsibilities
 
 | Component | Responsibility |

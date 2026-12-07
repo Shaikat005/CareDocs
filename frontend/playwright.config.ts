@@ -10,6 +10,9 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "on-first-retry",
+    launchOptions: process.env.PLAYWRIGHT_EXECUTABLE
+      ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE }
+      : undefined,
   },
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined

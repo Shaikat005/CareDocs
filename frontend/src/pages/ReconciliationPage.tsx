@@ -107,7 +107,7 @@ export function ReconciliationPage() {
               .map(([status, count]) => `${labelFor(status)} ${count}`)
               .join(" · ")}
           </p>
-          <div className="max-w-full overflow-x-auto rounded-xl border border-border bg-white">
+          <div className="max-w-full overflow-x-auto rounded-xl border border-border bg-card">
             <table className="w-max min-w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs text-muted-foreground">
@@ -191,7 +191,7 @@ function DocumentSelect({
     <label className="flex flex-col gap-1 text-xs text-muted-foreground">
       {label}
       <select
-        className="rounded-md border border-border bg-white px-3 py-2 text-sm text-navy"
+        className="rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground"
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >

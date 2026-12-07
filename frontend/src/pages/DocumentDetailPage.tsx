@@ -131,7 +131,7 @@ export function DocumentDetailPage() {
       ) : null}
       {spreadsheetFormat(item.file_format) ? (
         <a
-          className="text-sm text-navy underline"
+          className="text-sm text-foreground underline"
           href={`/api/v1/documents/${item.id}/file`}
         >
           Download the original file
@@ -146,10 +146,12 @@ export function DocumentDetailPage() {
       >
         {spreadsheetFormat(item.file_format) ? null : (
           <section
-            className="min-w-0 rounded-xl border border-border bg-white p-4"
+            className="document-preview min-w-0 rounded-xl border border-border p-4"
             aria-label="Original file"
           >
-            <h2 className="mb-3 text-sm font-semibold text-navy">Original</h2>
+            <h2 className="mb-3 text-sm font-semibold text-foreground">
+              Original
+            </h2>
             {item.status === "FAILED" && item.file_format === "pdf" ? (
               <p role="alert" className="text-sm text-destructive">
                 {item.error_detail ?? "This PDF could not be opened."}
@@ -168,7 +170,7 @@ export function DocumentDetailPage() {
               />
             ) : null}
             <a
-              className="mt-3 inline-block text-sm text-navy underline"
+              className="mt-3 inline-block text-sm text-foreground underline"
               href={`/api/v1/documents/${item.id}/file`}
             >
               Download the original file
@@ -176,11 +178,11 @@ export function DocumentDetailPage() {
           </section>
         )}
         <section
-          className="min-w-0 overflow-hidden rounded-xl border border-border bg-white p-4"
+          className="min-w-0 overflow-hidden rounded-xl border border-border bg-card p-4"
           aria-label="Extracted content"
         >
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-navy">
+            <h2 className="text-sm font-semibold text-foreground">
               Extracted content
             </h2>
             <div className="flex gap-2">
@@ -229,7 +231,7 @@ export function DocumentDetailPage() {
               {segment.page_number !== null ? (
                 <button
                   type="button"
-                  className="mt-1 text-xs text-navy underline"
+                  className="mt-1 text-xs text-foreground underline"
                   onClick={() => {
                     if (segment.page_number !== null) {
                       setRequestedPage(segment.page_number)
@@ -244,7 +246,7 @@ export function DocumentDetailPage() {
                   {warning}
                 </p>
               ))}
-              <pre className="mt-2 overflow-x-auto text-sm break-words whitespace-pre-wrap text-navy">
+              <pre className="mt-2 overflow-x-auto text-sm break-words whitespace-pre-wrap text-foreground">
                 {segment.text || "No text"}
               </pre>
               {segment.tables.map((table) => (
@@ -278,17 +280,19 @@ export function DocumentDetailPage() {
         </section>
       </div>
       <section aria-label="Invoice review">
-        <h2 className="mb-2 text-sm font-semibold text-navy">Invoice review</h2>
+        <h2 className="mb-2 text-sm font-semibold text-foreground">
+          Invoice review
+        </h2>
         <InvoiceReview documentId={documentId} onOpenPage={setRequestedPage} />
       </section>
       <section aria-label="Processing history">
-        <h2 className="mb-2 text-sm font-semibold text-navy">
+        <h2 className="mb-2 text-sm font-semibold text-foreground">
           Processing history
         </h2>
-        <ul className="divide-y divide-border rounded-xl border border-border bg-white">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
           {history.data?.map((job) => (
             <li key={job.id} className="px-4 py-3 text-sm">
-              <p className="font-medium text-navy">
+              <p className="font-medium text-foreground">
                 {job.stage} · {job.status} · {job.attempt_count} attempts
               </p>
               {job.error_detail ? (

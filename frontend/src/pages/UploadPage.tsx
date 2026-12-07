@@ -16,6 +16,7 @@ export function UploadPage() {
   const [results, setResults] = useState<UploadFileResult[]>([])
   const [progress, setProgress] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [dragging, setDragging] = useState(false)
 
   function addFiles(list: FileList | null) {
     if (!list) {
@@ -57,11 +58,18 @@ export function UploadPage() {
       />
       <form
         onSubmit={(event) => void onSubmit(event)}
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={onDrop}
-        className="rounded-xl border border-dashed border-border bg-white p-6"
+        onDragOver={(event) => {
+          event.preventDefault()
+          setDragging(true)
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          setDragging(false)
+          onDrop(event)
+        }}
+        className={`rounded-xl border border-dashed bg-card p-6 ${dragging ? "border-accent bg-accent/5" : "border-border"}`}
       >
-        <p className="text-sm text-navy">
+        <p className="text-sm text-foreground">
           Drop files here or choose them from this computer.
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -89,7 +97,7 @@ export function UploadPage() {
               Choose files
             </label>
           </Button>
-          <p className="text-sm font-medium text-navy">
+          <p className="text-sm font-medium text-foreground">
             {files.length === 0
               ? "No file chosen"
               : `${files.length} ${files.length === 1 ? "file" : "files"} selected`}
@@ -102,16 +110,29 @@ export function UploadPage() {
                 key={`${file.name}-${file.size}-${file.lastModified}`}
                 className="flex justify-between py-2"
               >
-                <span>{file.name}</span>
-                <span className="text-muted-foreground">
-                  {formatBytes(file.size)}
+                <span className="min-w-0 truncate">{file.name}</span>
+                <span className="flex items-center gap-3">
+                  <span className="text-muted-foreground">
+                    {formatBytes(file.size)}
+                  </span>
+                  <button
+                    type="button"
+                    className="text-sm text-foreground underline"
+                    onClick={() =>
+                      setFiles((current) =>
+                        current.filter((item) => item !== file)
+                      )
+                    }
+                  >
+                    Remove
+                  </button>
                 </span>
               </li>
             ))}
           </ul>
         ) : null}
         {progress !== null ? (
-          <p className="mt-4 text-sm text-navy" role="status">
+          <p className="mt-4 text-sm text-foreground" role="status">
             Uploading {Math.round(progress * 100)}%
           </p>
         ) : null}
@@ -131,19 +152,19 @@ export function UploadPage() {
         />
       ) : null}
       {results.length > 0 ? (
-        <ul className="divide-y divide-border rounded-xl border border-border bg-white">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
           {results.map((result) => (
             <li
               key={`${result.filename}-${result.document_id ?? result.code}`}
               className="px-4 py-3 text-sm"
             >
-              <p className="font-medium text-navy">{result.filename}</p>
+              <p className="font-medium text-foreground">{result.filename}</p>
               <p className={result.accepted ? "text-teal" : "text-destructive"}>
                 {result.message}
               </p>
               {result.document_id ? (
                 <Link
-                  className="text-navy underline"
+                  className="text-foreground underline"
                   to={`/documents/${result.document_id}`}
                 >
                   Open document

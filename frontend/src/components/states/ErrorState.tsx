@@ -12,7 +12,7 @@ export function ErrorState({ title, description, onRetry }: ErrorStateProps) {
   return (
     <div
       role="alert"
-      className="flex flex-col gap-4 rounded-xl border border-destructive/30 bg-white px-5 py-6"
+      className="flex flex-col gap-4 rounded-xl border border-destructive/30 bg-card px-5 py-6"
     >
       <div className="flex items-start gap-3">
         <AlertCircle
@@ -20,7 +20,7 @@ export function ErrorState({ title, description, onRetry }: ErrorStateProps) {
           aria-hidden="true"
         />
         <div>
-          <h2 className="text-sm font-semibold text-navy">{title}</h2>
+          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
             {description}
           </p>
