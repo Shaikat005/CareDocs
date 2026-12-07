@@ -51,6 +51,11 @@ export type InvoiceRecord = {
   warnings: string[]
   line_items: InvoiceLine[]
   evidence: FieldEvidence[]
+  corrections: {
+    field_name: string
+    previous_value: string | null
+    new_value: string | null
+  }[]
 }
 
 export type InvoiceList = {

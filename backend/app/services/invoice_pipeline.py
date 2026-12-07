@@ -602,8 +602,31 @@ def _finish(
 
 
 def _fingerprint(segments: list[DocumentSegment]) -> str:
-    body = "\n".join(f"{segment.segment_key}:{segment.text}" for segment in segments)
-    return hashlib.sha256(body.encode()).hexdigest()
+    """Identify the parsed input together with the deterministic extractor.
+
+    Spreadsheet identity lives in table cells, not only in the text dump.
+    Including the extractor version means an older successful run is not reused
+    after the mapping changes.
+    """
+    parts = [DETERMINISTIC_VERSION]
+    for segment in segments:
+        parts.append(f"{segment.segment_key}:{segment.text or ''}")
+        parts.append(_table_fingerprint(segment.tables))
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()
+
+
+def _table_fingerprint(tables: object) -> str:
+    if not isinstance(tables, list):
+        return ""
+    lines: list[str] = []
+    for table in tables:
+        rows = table.get("rows") if isinstance(table, dict) else None
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            if isinstance(row, list):
+                lines.append("\t".join("" if cell is None else str(cell) for cell in row))
+    return "\n".join(lines)
 
 
 def _restore_status(session: Session, document: Document) -> None:

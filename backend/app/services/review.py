@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppError
 from app.domain.lifecycle import DocumentStatus
+from app.extraction.contracts import InvoiceDraft, LineItemDraft
 from app.extraction.normalization import parse_date, parse_money
 from app.models.invoices import (
     Invoice,
@@ -27,6 +28,7 @@ from app.models.invoices import (
 from app.models.records import Document, User
 from app.schemas.invoices import (
     CorrectionRequest,
+    CorrectionResponse,
     EvidenceResponse,
     FindingResponse,
     InvoiceListResponse,
@@ -103,6 +105,7 @@ def correct_invoice(
     )
     if DocumentStatus(document.status) is DocumentStatus.VALIDATED:
         _move(document, DocumentStatus.NEEDS_REVIEW)
+    _revalidate(session, document)
     return invoice
 
 
@@ -155,6 +158,11 @@ def _invoice(session: Session, invoice: Invoice) -> InvoiceResponse:
     evidence = session.scalars(
         select(InvoiceFieldEvidence).where(InvoiceFieldEvidence.invoice_id == invoice.id)
     )
+    corrections = session.scalars(
+        select(InvoiceCorrection)
+        .where(InvoiceCorrection.invoice_id == invoice.id)
+        .order_by(InvoiceCorrection.created_at)
+    )
     return InvoiceResponse(
         id=invoice.id,
         sequence=invoice.sequence,
@@ -189,6 +197,14 @@ def _invoice(session: Session, invoice: Invoice) -> InvoiceResponse:
             )
             for line in lines
         ],
+        corrections=[
+            CorrectionResponse(
+                field_name=item.field_name,
+                previous_value=item.previous_value,
+                new_value=item.new_value,
+            )
+            for item in corrections
+        ],
         evidence=[
             EvidenceResponse(
                 field_name=item.field_name,
@@ -202,6 +218,78 @@ def _invoice(session: Session, invoice: Invoice) -> InvoiceResponse:
             )
             for item in evidence
         ],
+    )
+
+
+def _revalidate(session: Session, document: Document) -> None:
+    from app.services.invoice_pipeline import _duplicate
+    from app.validation.engine import validate_invoice
+
+    invoices = list(
+        session.scalars(
+            select(Invoice).where(
+                Invoice.document_id == document.id,
+                Invoice.superseded_at.is_(None),
+            )
+        )
+    )
+    run = ValidationRun(document_id=document.id)
+    session.add(run)
+    session.flush()
+    for invoice in invoices:
+        if invoice.document_type == "non_invoice":
+            continue
+        for item in validate_invoice(
+            _draft_from_invoice(session, invoice),
+            duplicate=_duplicate(session, document, invoice),
+        ):
+            session.add(
+                ValidationFinding(
+                    validation_run_id=run.id,
+                    invoice_id=invoice.id,
+                    rule_id=item.rule_id,
+                    severity=item.severity,
+                    message=item.message,
+                    field_name=item.field_name,
+                )
+            )
+
+
+def _draft_from_invoice(session: Session, invoice: Invoice) -> InvoiceDraft:
+    lines = list(
+        session.scalars(
+            select(InvoiceLineItem)
+            .where(InvoiceLineItem.invoice_id == invoice.id)
+            .order_by(InvoiceLineItem.sequence)
+        )
+    )
+    if invoice.line_items_state == "unavailable":
+        line_items = None
+    else:
+        line_items = [
+            LineItemDraft(
+                description=line.description,
+                item_identifier=line.item_identifier,
+                quantity=line.quantity,
+                unit_price=line.unit_price,
+                discount=line.discount,
+                tax=line.tax,
+                line_amount=line.line_amount,
+            )
+            for line in lines
+        ]
+    return InvoiceDraft(
+        document_type=invoice.document_type,
+        invoice_number=invoice.invoice_number,
+        invoice_date=invoice.invoice_date,
+        supplier_name=invoice.supplier_name,
+        customer_name=invoice.customer_name,
+        subtotal=invoice.subtotal,
+        tax=invoice.tax,
+        total=invoice.total,
+        currency=invoice.currency,
+        line_items=line_items,
+        method="deterministic",
     )
 
 

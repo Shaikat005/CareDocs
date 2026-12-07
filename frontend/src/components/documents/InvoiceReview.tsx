@@ -20,6 +20,7 @@ import {
 
 type InvoiceReviewProps = {
   documentId: string
+  status: string
   onOpenPage: (page: number) => void
 }
 
@@ -34,9 +35,34 @@ const labels: Record<CorrectionField, string> = {
   total: "Total",
 }
 
-export function InvoiceReview({ documentId, onOpenPage }: InvoiceReviewProps) {
+function displayValue(
+  name: CorrectionField,
+  value: string | null,
+  currency: string | null
+) {
+  if (value === null || value === "") {
+    return "Not present"
+  }
+  if (name !== "subtotal" && name !== "tax" && name !== "total") {
+    return value
+  }
+  const amount = Number(value)
+  if (!Number.isFinite(amount) || currency === null || !/^[A-Z]{3}$/.test(currency)) {
+    return value
+  }
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+  }).format(amount)
+}
+
+export function InvoiceReview({
+  documentId,
+  status,
+  onOpenPage,
+}: InvoiceReviewProps) {
   const invoices = useQuery({
-    queryKey: ["invoices", documentId],
+    queryKey: ["invoices", documentId, status],
     queryFn: () => fetchInvoices(documentId),
   })
 
@@ -178,8 +204,8 @@ function InvoiceCard({
         {fields.map(([name, fieldValue]) => (
           <div key={name}>
             <dt className="text-xs text-muted-foreground">{labels[name]}</dt>
-            <dd className="text-sm text-foreground">
-              {fieldValue ?? "Not present"}
+            <dd className="metric text-sm text-foreground">
+              {displayValue(name, fieldValue, invoice.currency)}
               {name === "invoice_date" && invoice.invoice_date_raw
                 ? ` (source ${invoice.invoice_date_raw})`
                 : ""}
@@ -241,6 +267,22 @@ function InvoiceCard({
         </ul>
       ) : null}
       <FindingGroups findings={findings} />
+      {invoice.corrections.length > 0 ? (
+        <div className="mt-3">
+          <h4 className="text-xs font-semibold text-foreground">
+            Correction history
+          </h4>
+          <ul className="mt-1 flex flex-col gap-1 text-sm">
+            {invoice.corrections.map((item, index) => (
+              <li key={`${item.field_name}-${index}`}>
+                {labels[item.field_name as CorrectionField] ?? item.field_name}:{" "}
+                {item.previous_value ?? "Not present"} changed to{" "}
+                {item.new_value ?? "Not present"}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {invoice.warnings.map((warning) => (
         <p key={warning} className="mt-2 text-xs text-muted-foreground">
           {warning}

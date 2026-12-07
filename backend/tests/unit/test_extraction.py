@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import uuid
 from decimal import Decimal
 from pathlib import Path
 
-from app.extraction.contracts import InvoiceDraft, LineItemDraft
+from app.extraction.contracts import DETERMINISTIC_VERSION, InvoiceDraft, LineItemDraft
 from app.extraction.evidence import verify_draft
 from app.extraction.labels import extract_labeled
 from app.extraction.normalization import parse_date, parse_money
@@ -14,6 +15,7 @@ from app.extraction.segmentation import group_segments
 from app.models.records import DocumentSegment
 from app.processing.csv_processor import iter_csv_segments
 from app.processing.limits import ProcessingLimits
+from app.services.invoice_pipeline import _fingerprint
 from app.validation.engine import validate_invoice
 
 
@@ -121,6 +123,37 @@ def test_pages_with_the_same_invoice_number_stay_together() -> None:
     spans = group_segments([first, second, third])
     assert [span.invoice_number for span in spans] == ["INV-7", "INV-8"]
     assert [segment.segment_key for segment in spans[0].segments] == ["page:1", "page:2"]
+
+
+def test_reprocessing_does_not_reuse_an_older_extractor_run() -> None:
+    rows = [
+        [
+            "invoice_number",
+            "invoice_date",
+            "supplier_name",
+            "customer_name",
+            "subtotal",
+            "tax",
+            "total",
+            "currency",
+        ],
+        [
+            "INV-2026-0101",
+            "2026-11-20",
+            "Blue Harbor Networks Ltd",
+            "Cedar Grove Services Ltd",
+            "700",
+            "70",
+            "770",
+            "USD",
+        ],
+    ]
+    segment = _segment("sheet text", key="sheet-1")
+    segment.content_type = "sheet"
+    segment.tables = [{"rows": rows}]
+    historical = hashlib.sha256(f"{segment.segment_key}:{segment.text}".encode()).hexdigest()
+    assert DETERMINISTIC_VERSION == "deterministic-2"
+    assert _fingerprint([segment]) != historical
 
 
 def _segment(text: str, key: str = "page:1", sequence: int = 1) -> DocumentSegment:

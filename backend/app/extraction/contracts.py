@@ -14,7 +14,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_serializer
 
 PROMPT_VERSION = "v1"
-DETERMINISTIC_VERSION = "deterministic-1"
+DETERMINISTIC_VERSION = "deterministic-2"
 
 DocumentKind = Literal["invoice", "receipt", "credit_note", "non_invoice", "unknown"]
 Pricing = Literal["tax_exclusive", "tax_inclusive", "unknown"]

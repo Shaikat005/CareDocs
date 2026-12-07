@@ -47,6 +47,12 @@ class FindingResponse(BaseModel):
     invoice_id: uuid.UUID | None
 
 
+class CorrectionResponse(BaseModel):
+    field_name: str
+    previous_value: str | None
+    new_value: str | None
+
+
 class InvoiceResponse(BaseModel):
     id: uuid.UUID
     sequence: int
@@ -67,6 +73,7 @@ class InvoiceResponse(BaseModel):
     warnings: list[str]
     line_items: list[LineItemResponse]
     evidence: list[EvidenceResponse]
+    corrections: list[CorrectionResponse] = Field(default_factory=list)
 
     @field_serializer("subtotal", "tax", "total")
     def _money(self, value: Decimal | None) -> str | None:

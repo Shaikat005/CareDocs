@@ -246,35 +246,17 @@ export function DocumentDetailPage() {
                   {warning}
                 </p>
               ))}
-              <pre className="mt-2 overflow-x-auto text-sm break-words whitespace-pre-wrap text-foreground">
-                {segment.text || "No text"}
-              </pre>
               {segment.tables.map((table) => (
-                <div
-                  key={table.table_id}
-                  className="mt-3 max-w-full overflow-x-auto"
-                >
-                  <table className="w-max min-w-full text-left text-xs">
-                    <tbody>
-                      {table.rows.map((row, rowIndex) => (
-                        <tr
-                          key={`${table.table_id}-${rowIndex}`}
-                          className="border-b border-border"
-                        >
-                          {row.map((cell, cellIndex) => (
-                            <td
-                              key={`${rowIndex}-${cellIndex}`}
-                              className="px-2 py-1"
-                            >
-                              {cell ?? ""}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <SheetTable key={table.table_id} table={table} />
               ))}
+              <details className="mt-3">
+                <summary className="cursor-pointer text-sm text-foreground">
+                  Raw extracted text
+                </summary>
+                <pre className="mt-2 overflow-x-auto text-sm break-words whitespace-pre-wrap text-foreground">
+                  {segment.text || "No text"}
+                </pre>
+              </details>
             </article>
           ))}
         </section>
@@ -283,7 +265,11 @@ export function DocumentDetailPage() {
         <h2 className="mb-2 text-sm font-semibold text-foreground">
           Invoice review
         </h2>
-        <InvoiceReview documentId={documentId} onOpenPage={setRequestedPage} />
+        <InvoiceReview
+          documentId={documentId}
+          status={item.status}
+          onOpenPage={setRequestedPage}
+        />
       </section>
       <section aria-label="Processing history">
         <h2 className="mb-2 text-sm font-semibold text-foreground">
@@ -308,6 +294,46 @@ export function DocumentDetailPage() {
 
 function spreadsheetFormat(fileFormat: string) {
   return fileFormat === "xlsx" || fileFormat === "xls" || fileFormat === "csv"
+}
+
+function SheetTable({
+  table,
+}: {
+  table: { table_id: string; rows: (string | null)[][] }
+}) {
+  if (table.rows.length === 0) {
+    return null
+  }
+  const [header, ...body] = table.rows
+  const rows = body.length > 0 ? body : table.rows
+  return (
+    <div className="mt-3 max-w-full overflow-x-auto">
+      <table className="w-max min-w-full text-left text-sm">
+        {body.length > 0 ? (
+          <thead>
+            <tr className="border-b border-border text-xs text-muted-foreground">
+              {header.map((cell, cellIndex) => (
+                <th key={`${table.table_id}-h-${cellIndex}`} className="px-3 py-2 font-medium">
+                  {(cell ?? "").replaceAll("_", " ")}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        ) : null}
+        <tbody>
+          {rows.map((row, rowIndex) => (
+            <tr key={`${table.table_id}-${rowIndex}`} className="border-b border-border">
+              {row.map((cell, cellIndex) => (
+                <td key={`${rowIndex}-${cellIndex}`} className="px-3 py-2">
+                  {cell ?? ""}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
 }
 
 function statusNote(status: string) {
