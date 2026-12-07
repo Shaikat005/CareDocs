@@ -21,8 +21,6 @@ blob-report/
 playwright/.auth/
 *.local
 
-.claude/
-.cursor/
 .idea/
 .vscode/
 
